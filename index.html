@@ -42,10 +42,6 @@
     }
   }
   body{ transition: background 0.2s ease, color 0.2s ease; }
-  .subhead-row{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; column-gap:8px; margin-top:4px; }
-  .subhead-row::before{ content:''; }
-  .subhead-row #theme-toggle{ justify-self:end; }
-  .subhead-row .subhead{ margin-top:0; }
   #theme-toggle{ flex:none; padding:4px 10px; font-size:11px; line-height:1.2; background:var(--paper); }
   *{ box-sizing: border-box; }
   body{
@@ -72,6 +68,7 @@
     color: var(--brick);
     display:flex;
     justify-content:space-between;
+    align-items:center;
     margin-bottom: 6px;
   }
   h1{
@@ -278,12 +275,9 @@
 <body>
 <div class="sheet">
   <header>
-    <div class="kicker"><span id="puzzle-no">Britain</span><span id="today-date"></span></div>
+    <div class="kicker"><span id="puzzle-no">Britain</span><button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button></div>
     <h1><span class="uj-blue">British</span> <span class="uj-red">Connexions</span></h1>
-    <div class="subhead-row">
-      <div class="subhead">Four groups of four — all of it British</div>
-      <button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
-    </div>
+    <div class="subhead">Four groups of four — all of it British</div>
   </header>
 
   <div class="mode-row">
@@ -2035,7 +2029,6 @@ document.getElementById('mix-toggle').addEventListener('change', e => {
   init();
 });
 
-document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 newBoard();
 init();
