@@ -2015,20 +2015,20 @@ function animateLoss(tileInfo, onDone){
   const alive = () => token === lossAnimToken;
   const later = (fn, ms) => setTimeout(() => { if(alive()) fn(); }, ms);
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NAME_FADE = 1600;
-
-  const finish = (at) => {
-    later(() => rows.forEach(r => r.classList.add('names-in')), at);
-    later(onDone, at + NAME_FADE);
-  };
+  const NAME_FADE = 1600, NAME_PAUSE = 400;
 
   if(reduce || !document.body.animate){
-    rows.forEach(r => r.classList.add('words-in'));
-    finish(400);
+    let t = 0;
+    rows.forEach(row => {
+      later(() => row.classList.add('words-in'), t);
+      later(() => row.classList.add('names-in'), t + 500);
+      t += 500 + NAME_FADE + NAME_PAUSE;
+    });
+    later(onDone, t);
     return;
   }
 
-  const FLIGHT = 700, STAGGER = 110, ROW_GAP = 350;
+  const FLIGHT = 1150, STAGGER = 280;
   let t = 0;
   rows.forEach(row => {
     const spans = [...row.querySelectorAll('.ans-word')];
@@ -2036,7 +2036,7 @@ function animateLoss(tileInfo, onDone){
     spans.forEach((span, j) => {
       later(() => {
         const info = tileInfo[span.textContent];
-        if(!info){ span.classList.add('in'); return; }
+        if(!info){ span.classList.add('in'); if(j === spans.length - 1) row.classList.add('seps-in'); return; }
         const from = info.rect;
         const to = span.getBoundingClientRect();
         const spanStyle = getComputedStyle(span);
@@ -2063,9 +2063,11 @@ function animateLoss(tileInfo, onDone){
         later(land, FLIGHT + 120);
       }, t + j * STAGGER);
     });
-    t += spans.length * STAGGER + ROW_GAP;
+    const filled = t + (spans.length - 1) * STAGGER + FLIGHT + 250;
+    later(() => row.classList.add('names-in'), filled);
+    t = filled + NAME_FADE + NAME_PAUSE;
   });
-  finish(t + FLIGHT + 250);
+  later(onDone, t);
 }
 
 function onTileClick(word){
