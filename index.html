@@ -2041,10 +2041,12 @@ function endGame(won){
   }
 
   document.getElementById('end-panel').style.display = 'block';
-  document.getElementById('end-title').textContent = won ? 'Spot on!' : 'That\u2019s your lot';
-  document.getElementById('end-subtitle').textContent = won
-    ? `Solved with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.`
-    : 'The full board is above — have a look before you go again.';
+  const endTitle = document.getElementById('end-title');
+  const endSub = document.getElementById('end-subtitle');
+  endTitle.textContent = won ? 'Spot on!' : '';
+  endSub.textContent = won ? `Solved with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.` : '';
+  endTitle.style.display = won ? '' : 'none';
+  endSub.style.display = won ? '' : 'none';
 }
 
 document.getElementById('submit-btn').addEventListener('click', submitGuess);
