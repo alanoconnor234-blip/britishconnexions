@@ -300,6 +300,12 @@
   body.game-over #end-panel{ border-top:none; padding-top:0; }
   body:not(.start) header{ display:none; }
   .mode-right{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .mode-tools{ display:flex; flex-direction:row; align-items:center; gap:8px; }
+  .mode-row label.diff-pill{ position:relative; display:inline-flex; align-items:center; gap:5px; min-height:0; padding:4px 10px; font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:11px; line-height:1.2; letter-spacing:0.05em; text-transform:uppercase; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); color:var(--ink); cursor:pointer; }
+  .diff-pill::before{ content:''; position:absolute; inset:-8px -6px; }
+  .diff-pill .caret{ font-size:9px; line-height:1; }
+  .mode-row .diff-pill select{ position:absolute; inset:-8px -6px; width:calc(100% + 12px); height:calc(100% + 16px); opacity:0; margin:0; padding:0; border:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .diff-pill:focus-within{ outline:2px solid var(--brick); outline-offset:2px; }
   body:not(.start) .sheet{ padding-top:4px; }
   body.start{ align-items:center; min-height:100vh; min-height:100dvh; }
   body.start .sheet > *:not(header):not(#start-panel){ display:none !important; }
@@ -318,6 +324,7 @@
     body:not(.start) .mode-row label{ min-height: 36px; }
     body:not(.start) .mode-right{ gap: 4px; }
     body:not(.start) #theme-toggle{ padding: 3px 9px; }
+    body:not(.start) .mode-row label.diff-pill{ padding: 3px 9px; min-height: 0; }
     body:not(.start) #grid{ gap: 6px; margin-bottom: 8px; }
     body:not(.start) .tile{ aspect-ratio: auto; height: clamp(52px, calc((100svh - 205px) / 4), 88px); }
     body:not(.start) #message{ margin-bottom: 4px; }
@@ -354,6 +361,15 @@
     <label><input type="checkbox" id="mix-toggle" checked> Mix <span class="hint">— from different puzzles</span></label>
     <div class="mode-right" id="mode-right">
       <span id="puzzle-no" class="board-label">Britain</span>
+      <div class="mode-tools" id="mode-tools">
+        <label class="diff-pill" id="diff-pill"><span id="diff-text">Medium</span><span class="caret" aria-hidden="true">▾</span>
+          <select id="difficulty-select" aria-label="Difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+      </div>
     </div>
   </div>
 
@@ -384,1393 +400,1403 @@
 <script>
 const PUZZLES = [
   [
-    { name: "Famous London markets", color: "yellow",
+    { name: "Famous London markets", color: "yellow", lvl: "E",
       words: ["BOROUGH", "CAMDEN", "PORTOBELLO", "PETTICOAT LANE"] },
-    { name: "Cathedral cities", color: "green",
+    { name: "Cathedral cities", color: "green", lvl: "M",
       words: ["ELY", "WELLS", "DURHAM", "LICHFIELD"] },
-    { name: "Tube stations", color: "blue",
+    { name: "Tube stations", color: "blue", lvl: "M",
       words: ["ELEPHANT AND CASTLE", "ANGEL", "MONUMENT", "OLD STREET"] },
-    { name: "Hide a number", color: "purple",
+    { name: "Hide a number", color: "purple", lvl: "H",
       words: ["STONE COLD", "BATTEN", "WEIGHT", "STENCIL"] }
   ],
   [
-    { name: "Types of loaf", color: "yellow",
+    { name: "Types of loaf", color: "yellow", lvl: "E",
       words: ["BLOOMER", "COTTAGE", "SPLIT TIN", "COB"] },
-    { name: "Garden birds", color: "green",
+    { name: "Garden birds", color: "green", lvl: "E",
       words: ["ROBIN", "WREN", "FINCH", "COLLARED DOVE"] },
-    { name: "London parks", color: "blue",
+    { name: "London parks", color: "blue", lvl: "E",
       words: ["HYDE", "REGENT'S", "BATTERSEA", "PRIMROSE HILL"] },
-    { name: "Lake District lakes", color: "purple",
+    { name: "Lake District lakes", color: "purple", lvl: "M",
       words: ["WINDERMERE", "ULLSWATER", "BUTTERMERE", "DERWENT WATER"] }
   ],
   [
-    { name: "Biscuit tin classics", color: "yellow",
+    { name: "Biscuit tin classics", color: "yellow", lvl: "E",
       words: ["HOBNOB", "DIGESTIVE", "BOURBON", "GARIBALDI"] },
-    { name: "Traditional British puddings", color: "green",
+    { name: "Traditional British puddings", color: "green", lvl: "E",
       words: ["SPOTTED DICK", "ROLY-POLY", "TRIFLE", "CRUMBLE"] },
-    { name: "Pub snacks", color: "blue",
+    { name: "Pub snacks", color: "blue", lvl: "E",
       words: ["SCOTCH EGG", "SCAMPI FRIES", "PORK SCRATCHINGS", "PLOUGHMAN'S"] },
-    { name: "___ roll", color: "purple",
+    { name: "___ roll", color: "purple", lvl: "M",
       words: ["SAUSAGE", "SWISS", "SPRING", "DRUM"] }
   ],
   [
-    { name: "Slang for money", color: "yellow",
+    { name: "Slang for money", color: "yellow", lvl: "E",
       words: ["QUID", "FIVER", "TENNER", "FILTHY LUCRE"] },
-    { name: "Slang for exhausted", color: "green",
+    { name: "Slang for exhausted", color: "green", lvl: "E",
       words: ["KNACKERED", "SHATTERED", "WHACKED", "DEAD BEAT"] },
-    { name: "Slang for a friend", color: "blue",
+    { name: "Slang for a friend", color: "blue", lvl: "M",
       words: ["MATE", "OLD BEAN", "BRUV", "CHINA"] },
-    { name: "Slang for nonsense", color: "purple",
+    { name: "Slang for nonsense", color: "purple", lvl: "E",
       words: ["CODSWALLOP", "POPPYCOCK", "TWADDLE", "TOMMY ROT"] }
   ],
   [
-    { name: "Cockney slang for body parts", color: "yellow",
+    { name: "Cockney slang for body parts", color: "yellow", lvl: "M",
       words: ["BARNET", "PLATES", "LOAF", "BOAT"] },
-    { name: "Cockney rhyming slang, shortened", color: "green",
+    { name: "Cockney rhyming slang, shortened", color: "green", lvl: "H",
       words: ["DOG", "TEA LEAF", "PORKIES", "BUTCHERS"] },
-    { name: "Slang for a cup of tea", color: "blue",
+    { name: "Slang for a cup of tea", color: "blue", lvl: "E",
       words: ["CUPPA", "BREW", "CHAR", "ROSIE LEE"] },
-    { name: "Slang for excellent", color: "purple",
+    { name: "Slang for excellent", color: "purple", lvl: "E",
       words: ["BRILL", "SMASHING", "CRACKING", "TOP DRAWER"] }
   ],
   [
-    { name: "Scottish words", color: "yellow",
+    { name: "Scottish words", color: "yellow", lvl: "M",
       words: ["BAIRN", "DREICH", "BRAW", "KIRK"] },
-    { name: "Northern English words", color: "green",
+    { name: "Northern English words", color: "green", lvl: "M",
       words: ["NOWT", "GINNEL", "MARDY", "EH UP"] },
-    { name: "Welsh words", color: "blue",
+    { name: "Welsh words", color: "blue", lvl: "M",
       words: ["CWTCH", "HWYL", "EISTEDDFOD", "BARA BRITH"] },
-    { name: "Irish slang", color: "purple",
+    { name: "Irish slang", color: "purple", lvl: "M",
       words: ["CRAIC", "FECK", "GIVE OUT", "BANJAXED"] }
   ],
   [
-    { name: "Slang for the toilet", color: "yellow",
+    { name: "Slang for the toilet", color: "yellow", lvl: "E",
       words: ["LOO", "KHAZI", "SMALLEST ROOM", "BOG"] },
-    { name: "Slang for the pub", color: "green",
+    { name: "Slang for the pub", color: "green", lvl: "E",
       words: ["BOOZER", "LOCAL", "WATERING HOLE", "TAVERN"] },
-    { name: "Slang for the police", color: "blue",
+    { name: "Slang for the police", color: "blue", lvl: "E",
       words: ["PLOD", "OLD BILL", "COPPERS", "BOBBIES"] },
-    { name: "Slang for very drunk", color: "purple",
+    { name: "Slang for very drunk", color: "purple", lvl: "E",
       words: ["LEGLESS", "WORSE FOR WEAR", "PLASTERED", "HAMMERED"] }
   ],
   [
-    { name: "Britpop bands", color: "yellow",
+    { name: "Britpop bands", color: "yellow", lvl: "E",
       words: ["BLUR", "OASIS", "PULP", "SUEDE"] },
-    { name: "Beatles albums", color: "green",
+    { name: "Beatles albums", color: "green", lvl: "M",
       words: ["REVOLVER", "RUBBER SOUL", "HELP", "LET IT BE"] },
-    { name: "British girl groups", color: "blue",
+    { name: "British girl groups", color: "blue", lvl: "E",
       words: ["SUGABABES", "GIRLS ALOUD", "ALL SAINTS", "BANANARAMA"] },
-    { name: "Brass band instruments", color: "purple",
+    { name: "Brass band instruments", color: "purple", lvl: "M",
       words: ["EUPHONIUM", "CORNET", "TROMBONE", "TUBA"] }
   ],
   [
-    { name: "British composers", color: "yellow",
+    { name: "British composers", color: "yellow", lvl: "M",
       words: ["ELGAR", "HOLST", "BRITTEN", "PURCELL"] },
-    { name: "Last Night of the Proms favourites", color: "green",
+    { name: "Last Night of the Proms favourites", color: "green", lvl: "M",
       words: ["JERUSALEM", "RULE BRITANNIA", "LAND OF HOPE AND GLORY", "AULD LANG SYNE"] },
-    { name: "Gilbert and Sullivan operas", color: "blue",
+    { name: "Gilbert and Sullivan operas", color: "blue", lvl: "H",
       words: ["THE MIKADO", "PINAFORE", "IOLANTHE", "RUDDIGORE"] },
-    { name: "Start with an instrument", color: "purple",
+    { name: "Start with an instrument", color: "purple", lvl: "H",
       words: ["HORNET", "HARPOON", "ORGANISE", "BELLOW"] }
   ],
   [
-    { name: "Spice Girls nicknames", color: "yellow",
+    { name: "Spice Girls nicknames", color: "yellow", lvl: "E",
       words: ["SCARY", "SPORTY", "POSH", "BABY"] },
-    { name: "Take That members", color: "green",
+    { name: "Take That members", color: "green", lvl: "M",
       words: ["GARY", "ROBBIE", "HOWARD", "JASON"] },
-    { name: "Westlife members", color: "blue",
+    { name: "Westlife members", color: "blue", lvl: "H",
       words: ["SHANE", "NICKY", "KIAN", "MARK"] },
-    { name: "One Direction members", color: "purple",
+    { name: "One Direction members", color: "purple", lvl: "M",
       words: ["HARRY", "NIALL", "LOUIS", "ZAYN"] }
   ],
   [
-    { name: "UK Eurovision acts", color: "yellow",
+    { name: "UK Eurovision acts", color: "yellow", lvl: "M",
       words: ["BUCKS FIZZ", "KATRINA AND THE WAVES", "SANDIE SHAW", "LULU"] },
-    { name: "Grime artists", color: "green",
+    { name: "Grime artists", color: "green", lvl: "M",
       words: ["STORMZY", "SKEPTA", "DIZZEE RASCAL", "WILEY"] },
-    { name: "UK music festivals", color: "blue",
+    { name: "UK music festivals", color: "blue", lvl: "M",
       words: ["BOOMTOWN", "LATITUDE", "DOWNLOAD", "READING"] },
-    { name: "Bands with numbers in the name", color: "purple",
+    { name: "Bands with numbers in the name", color: "purple", lvl: "M",
       words: ["UB40", "S CLUB 7", "EAST 17", "THE 1975"] }
   ],
   [
-    { name: "Crisp brands", color: "yellow",
+    { name: "Crisp brands", color: "yellow", lvl: "E",
       words: ["QUAVERS", "WOTSITS", "SKIPS", "MONSTER MUNCH"] },
-    { name: "Chocolate bars", color: "green",
+    { name: "Chocolate bars", color: "green", lvl: "E",
       words: ["CRUNCHIE", "YORKIE", "DOUBLE DECKER", "WISPA"] },
-    { name: "Old-fashioned sweet shop favourites", color: "blue",
+    { name: "Old-fashioned sweet shop favourites", color: "blue", lvl: "E",
       words: ["HUMBUG", "GOBSTOPPER", "PEAR DROP", "FLYING SAUCER"] },
-    { name: "___ nut", color: "purple",
+    { name: "___ nut", color: "purple", lvl: "M",
       words: ["GINGER", "BRAZIL", "DOUGH", "CHEST"] }
   ],
   [
-    { name: "On a full English", color: "yellow",
+    { name: "On a full English", color: "yellow", lvl: "E",
       words: ["BLACK PUDDING", "FRIED BREAD", "BAKED BEANS", "TOMATO"] },
-    { name: "Regional British dishes", color: "green",
+    { name: "Regional British dishes", color: "green", lvl: "E",
       words: ["CORNISH PASTY", "BAKEWELL TART", "YORKSHIRE PUDDING", "LANCASHIRE HOTPOT"] },
-    { name: "Scottish dishes", color: "blue",
+    { name: "Scottish dishes", color: "blue", lvl: "M",
       words: ["HAGGIS", "CULLEN SKINK", "CRANACHAN", "TABLET"] },
-    { name: "Welsh dishes", color: "purple",
+    { name: "Welsh dishes", color: "purple", lvl: "H",
       words: ["CAWL", "LAVERBREAD", "WELSH RAREBIT", "GLAMORGAN SAUSAGE"] }
   ],
   [
-    { name: "Styles of beer", color: "yellow",
+    { name: "Styles of beer", color: "yellow", lvl: "E",
       words: ["BITTER", "PALE ALE", "STOUT", "PORTER"] },
-    { name: "Gin brands", color: "green",
+    { name: "Gin brands", color: "green", lvl: "M",
       words: ["GORDON'S", "BOMBAY SAPPHIRE", "TANQUERAY", "HENDRICK'S"] },
-    { name: "Scotch whisky distilleries", color: "blue",
+    { name: "Scotch whisky distilleries", color: "blue", lvl: "M",
       words: ["LAPHROAIG", "GLENFIDDICH", "HIGHLAND PARK", "LAGAVULIN"] },
-    { name: "Hide a drink", color: "purple",
+    { name: "Hide a drink", color: "purple", lvl: "H",
       words: ["TALENT", "ENGINE", "CRUMB", "SPORTS"] }
   ],
   [
-    { name: "Tea brands", color: "yellow",
+    { name: "Tea brands", color: "yellow", lvl: "E",
       words: ["PG TIPS", "YORKSHIRE", "TETLEY", "TWININGS"] },
-    { name: "British cheeses", color: "green",
+    { name: "British cheeses", color: "green", lvl: "E",
       words: ["CHEDDAR", "STILTON", "WENSLEYDALE", "RED LEICESTER"] },
-    { name: "Condiments and pantry brands", color: "blue",
+    { name: "Condiments and pantry brands", color: "blue", lvl: "E",
       words: ["HP SAUCE", "BISTO", "COLMAN'S", "MARMITE"] },
-    { name: "___ bun", color: "purple",
+    { name: "___ bun", color: "purple", lvl: "M",
       words: ["CHELSEA", "BATH", "HOT CROSS", "CURRANT"] }
   ],
   [
-    { name: "English counties", color: "yellow",
+    { name: "English counties", color: "yellow", lvl: "E",
       words: ["KENT", "DEVON", "DORSET", "ISLE OF WIGHT"] },
-    { name: "Scottish islands", color: "green",
+    { name: "Scottish islands", color: "green", lvl: "M",
       words: ["SKYE", "ISLAY", "FAIR ISLE", "ARRAN"] },
-    { name: "Welsh towns and cities", color: "blue",
+    { name: "Welsh towns and cities", color: "blue", lvl: "E",
       words: ["CARDIFF", "SWANSEA", "NEWPORT", "MERTHYR TYDFIL"] },
-    { name: "English rivers", color: "purple",
+    { name: "English rivers", color: "purple", lvl: "E",
       words: ["THAMES", "SEVERN", "GREAT OUSE", "MERSEY"] }
   ],
   [
-    { name: "National parks", color: "yellow",
+    { name: "National parks", color: "yellow", lvl: "E",
       words: ["DARTMOOR", "PEAK DISTRICT", "SNOWDONIA", "CAIRNGORMS"] },
-    { name: "Mountains", color: "green",
+    { name: "Mountains", color: "green", lvl: "E",
       words: ["BEN NEVIS", "SNOWDON", "SCAFELL PIKE", "HELVELLYN"] },
-    { name: "Yorkshire cities", color: "blue",
+    { name: "Yorkshire cities", color: "blue", lvl: "E",
       words: ["LEEDS", "SHEFFIELD", "KINGSTON UPON HULL", "YORK"] },
-    { name: "Scottish cities", color: "purple",
+    { name: "Scottish cities", color: "purple", lvl: "E",
       words: ["EDINBURGH", "GLASGOW", "ABERDEEN", "DUNDEE"] }
   ],
   [
-    { name: "London boroughs", color: "yellow",
+    { name: "London boroughs", color: "yellow", lvl: "M",
       words: ["CAMDEN", "HACKNEY", "ISLINGTON", "WALTHAM FOREST"] },
-    { name: "Thames bridges", color: "green",
+    { name: "Thames bridges", color: "green", lvl: "M",
       words: ["TOWER", "LONDON", "GOLDEN JUBILEE", "WESTMINSTER"] },
-    { name: "English castles", color: "blue",
+    { name: "English castles", color: "blue", lvl: "M",
       words: ["WINDSOR", "WARWICK", "DOVER", "LEEDS"] },
-    { name: "Start with a colour", color: "purple",
+    { name: "Start with a colour", color: "purple", lvl: "H",
       words: ["GREENWICH", "BLACKPOOL", "BLACK MOUNTAINS", "WHITEHAVEN"] }
   ],
   [
-    { name: "Northern Irish towns and cities", color: "yellow",
+    { name: "Northern Irish towns and cities", color: "yellow", lvl: "M",
       words: ["BELFAST", "DERRY", "ARMAGH", "LISBURN"] },
-    { name: "Channel Islands", color: "green",
+    { name: "Channel Islands", color: "green", lvl: "E",
       words: ["JERSEY", "GUERNSEY", "ALDERNEY", "SARK"] },
-    { name: "Cornish towns", color: "blue",
+    { name: "Cornish towns", color: "blue", lvl: "M",
       words: ["PENZANCE", "ST IVES", "NEWQUAY", "FALMOUTH"] },
-    { name: "Cinque Ports", color: "purple",
+    { name: "Cinque Ports", color: "purple", lvl: "H",
       words: ["HASTINGS", "SANDWICH", "HYTHE", "NEW ROMNEY"] }
   ],
   [
-    { name: "London neighbourhoods", color: "yellow",
+    { name: "London neighbourhoods", color: "yellow", lvl: "M",
       words: ["SHOREDITCH", "BRIXTON", "PECKHAM", "KENTISH TOWN"] },
-    { name: "Thames-side towns", color: "green",
+    { name: "Thames-side towns", color: "green", lvl: "M",
       words: ["MAIDENHEAD", "READING", "HENLEY", "MARLOW"] },
-    { name: "Gentlemen's clubs", color: "blue",
+    { name: "Gentlemen's clubs", color: "blue", lvl: "H",
       words: ["WHITE'S", "BOODLE'S", "BROOKS'S", "THE REFORM"] },
-    { name: "Outer London commuter towns", color: "purple",
+    { name: "Outer London commuter towns", color: "purple", lvl: "H",
       words: ["AMERSHAM", "CHESHAM", "EPPING", "POTTERS BAR"] }
   ],
   [
-    { name: "Stations that are also everyday words", color: "yellow",
+    { name: "Stations that are also everyday words", color: "yellow", lvl: "H",
       words: ["BANK", "MONUMENT", "OVAL", "TEMPLE"] },
-    { name: "London museums", color: "green",
+    { name: "London museums", color: "green", lvl: "E",
       words: ["NATURAL HISTORY MUSEUM", "V AND A", "TATE MODERN", "HORNIMAN"] },
-    { name: "Docklands places", color: "blue",
+    { name: "Docklands places", color: "blue", lvl: "M",
       words: ["CANADA WATER", "ISLE OF DOGS", "WAPPING", "LIMEHOUSE"] },
-    { name: "South London districts", color: "purple",
+    { name: "South London districts", color: "purple", lvl: "M",
       words: ["VAUXHALL", "BERMONDSEY", "CLAPHAM", "DULWICH"] }
   ],
   [
-    { name: "Grand London hotels", color: "yellow",
+    { name: "Grand London hotels", color: "yellow", lvl: "E",
       words: ["THE RITZ", "SAVOY", "CLARIDGE'S", "DORCHESTER"] },
-    { name: "Monopoly squares", color: "green",
+    { name: "Monopoly squares", color: "green", lvl: "E",
       words: ["MAYFAIR", "STRAND", "PICCADILLY", "WHITEHALL"] },
-    { name: "Start with a colour", color: "blue",
+    { name: "Start with a colour", color: "blue", lvl: "H",
       words: ["BLACKFRIARS", "WHITE CITY", "GREENFORD", "WHITECHAPEL"] },
-    { name: "London hospitals", color: "purple",
+    { name: "London hospitals", color: "purple", lvl: "M",
       words: ["GUY'S", "BART'S", "ST THOMAS'", "MOORFIELDS"] }
   ],
   [
-    { name: "Mainline termini", color: "yellow",
+    { name: "Mainline termini", color: "yellow", lvl: "E",
       words: ["PADDINGTON", "WATERLOO", "VICTORIA", "KING'S CROSS"] },
-    { name: "East Coast Main Line stops", color: "green",
+    { name: "East Coast Main Line stops", color: "green", lvl: "M",
       words: ["YORK", "DONCASTER", "PETERBOROUGH", "DARLINGTON"] },
-    { name: "London airports", color: "blue",
+    { name: "London airports", color: "blue", lvl: "E",
       words: ["HEATHROW", "GATWICK", "STANSTED", "LUTON"] },
-    { name: "Named after landmarks", color: "purple",
+    { name: "Named after landmarks", color: "purple", lvl: "H",
       words: ["MARBLE ARCH", "MONUMENT", "COVENT GARDEN", "ST PAUL'S"] }
   ],
   [
-    { name: "Jane Austen novels", color: "yellow",
+    { name: "Jane Austen novels", color: "yellow", lvl: "E",
       words: ["EMMA", "PERSUASION", "SENSE AND SENSIBILITY", "NORTHANGER ABBEY"] },
-    { name: "Dickens novels", color: "green",
+    { name: "Dickens novels", color: "green", lvl: "E",
       words: ["DOMBEY AND SON", "HARD TIMES", "OLIVER TWIST", "GREAT EXPECTATIONS"] },
-    { name: "Shakespeare tragedies", color: "blue",
+    { name: "Shakespeare tragedies", color: "blue", lvl: "E",
       words: ["HAMLET", "OTHELLO", "MACBETH", "KING LEAR"] },
-    { name: "Poets Laureate", color: "purple",
+    { name: "Poets Laureate", color: "purple", lvl: "H",
       words: ["WORDSWORTH", "TENNYSON", "BETJEMAN", "HUGHES"] }
   ],
   [
-    { name: "Authors whose surnames are everyday words", color: "yellow",
+    { name: "Authors whose surnames are everyday words", color: "yellow", lvl: "H",
       words: ["SWIFT", "POPE", "WELLS", "FIELDING"] },
-    { name: "The Bront\u00eb siblings", color: "green",
+    { name: "The Bront\u00eb siblings", color: "green", lvl: "M",
       words: ["CHARLOTTE", "EMILY", "ANNE", "BRANWELL"] },
-    { name: "Dickens characters", color: "blue",
+    { name: "Dickens characters", color: "blue", lvl: "E",
       words: ["SCROOGE", "FAGIN", "MICAWBER", "HAVISHAM"] },
-    { name: "George Orwell books", color: "purple",
+    { name: "George Orwell books", color: "purple", lvl: "M",
       words: ["NINETEEN EIGHTY-FOUR", "DOWN AND OUT IN PARIS AND LONDON", "HOMAGE TO CATALONIA", "THE ROAD TO WIGAN PIER"] }
   ],
   [
-    { name: "Roald Dahl books", color: "yellow",
+    { name: "Roald Dahl books", color: "yellow", lvl: "E",
       words: ["MATILDA", "THE TWITS", "THE WITCHES", "ESIO TROT"] },
-    { name: "Beatrix Potter characters", color: "green",
+    { name: "Beatrix Potter characters", color: "green", lvl: "E",
       words: ["PETER RABBIT", "JEMIMA PUDDLE-DUCK", "MRS TIGGY-WINKLE", "SQUIRREL NUTKIN"] },
-    { name: "Winnie-the-Pooh characters", color: "blue",
+    { name: "Winnie-the-Pooh characters", color: "blue", lvl: "E",
       words: ["EEYORE", "PIGLET", "TIGGER", "KANGA"] },
-    { name: "Hogwarts houses", color: "purple",
+    { name: "Hogwarts houses", color: "purple", lvl: "E",
       words: ["GRYFFINDOR", "SLYTHERIN", "HUFFLEPUFF", "RAVENCLAW"] }
   ],
   [
-    { name: "Fictional detectives", color: "yellow",
+    { name: "Fictional detectives", color: "yellow", lvl: "E",
       words: ["HOLMES", "POIROT", "MISS MARPLE", "FATHER BROWN"] },
-    { name: "First World War poets", color: "green",
+    { name: "First World War poets", color: "green", lvl: "M",
       words: ["OWEN", "SASSOON", "RUPERT BROOKE", "GRAVES"] },
-    { name: "British playwrights", color: "blue",
+    { name: "British playwrights", color: "blue", lvl: "M",
       words: ["PINTER", "STOPPARD", "ORTON", "NOEL COWARD"] },
-    { name: "Authors starting with a colour", color: "purple",
+    { name: "Authors starting with a colour", color: "purple", lvl: "H",
       words: ["GREENE", "BROWNING", "BLACKMORE", "WHITE"] }
   ],
   [
-    { name: "Cockney rhyming slang", color: "yellow",
+    { name: "Cockney rhyming slang", color: "yellow", lvl: "E",
       words: ["APPLES AND PEARS", "DOG AND BONE", "PLATES OF MEAT", "BUTCHER'S HOOK"] },
-    { name: "British exclamations", color: "green",
+    { name: "British exclamations", color: "green", lvl: "E",
       words: ["GORDON BENNETT", "STONE THE CROWS", "BLIMEY O'REILLY", "BLOW ME DOWN"] },
-    { name: "Ways to say excellent", color: "blue",
+    { name: "Ways to say excellent", color: "blue", lvl: "E",
       words: ["BEE'S KNEES", "CAT'S WHISKERS", "TOP NOTCH", "DEAD GOOD"] },
-    { name: "British dishes with silly names", color: "purple",
+    { name: "British dishes with silly names", color: "purple", lvl: "E",
       words: ["TOAD IN THE HOLE", "BUBBLE AND SQUEAK", "SPOTTED DICK", "BANGERS AND MASH"] }
   ],
   [
-    { name: "Common pub names", color: "yellow",
+    { name: "Common pub names", color: "yellow", lvl: "E",
       words: ["RED LION", "ROYAL OAK", "WHITE HART", "KING'S HEAD"] },
-    { name: "Seaside resorts", color: "green",
+    { name: "Seaside resorts", color: "green", lvl: "E",
       words: ["BRIGHTON", "BLACKPOOL", "MARGATE", "SCARBOROUGH"] },
-    { name: "West End theatres", color: "blue",
+    { name: "West End theatres", color: "blue", lvl: "M",
       words: ["PALLADIUM", "LYCEUM", "GARRICK", "APOLLO"] },
-    { name: "Fashionable London districts", color: "purple",
+    { name: "Fashionable London districts", color: "purple", lvl: "M",
       words: ["SOHO", "BELGRAVIA", "CHELSEA", "KENSINGTON"] }
   ],
   [
-    { name: "Royal titles", color: "yellow",
+    { name: "Royal titles", color: "yellow", lvl: "E",
       words: ["DUKE OF YORK", "PRINCE OF WALES", "EARL OF WESSEX", "PRINCESS ROYAL"] },
-    { name: "London landmarks", color: "green",
+    { name: "London landmarks", color: "green", lvl: "E",
       words: ["BIG BEN", "NELSON'S COLUMN", "THE SHARD", "THE GHERKIN"] },
-    { name: "High street names", color: "blue",
+    { name: "High street names", color: "blue", lvl: "E",
       words: ["MARKS AND SPENCER", "PIZZA EXPRESS", "PRET A MANGER", "JOHN LEWIS"] },
-    { name: "Newspapers", color: "purple",
+    { name: "Newspapers", color: "purple", lvl: "E",
       words: ["DAILY MAIL", "EVENING STANDARD", "THE GUARDIAN", "THE TIMES"] }
   ],
   [
-    { name: "British fashion retailers", color: "yellow",
+    { name: "British fashion retailers", color: "yellow", lvl: "E",
       words: ["NEXT", "RIVER ISLAND", "TOPSHOP", "MONSOON"] },
-    { name: "British heritage brands", color: "green",
+    { name: "British heritage brands", color: "green", lvl: "M",
       words: ["BARBOUR", "BURBERRY", "AQUASCUTUM", "LAURA ASHLEY"] },
-    { name: "Savile Row tailors", color: "blue",
+    { name: "Savile Row tailors", color: "blue", lvl: "H",
       words: ["GIEVES AND HAWKES", "HENRY POOLE", "HUNTSMAN", "ANDERSON AND SHEPPARD"] },
-    { name: "British fabrics and patterns", color: "purple",
+    { name: "British fabrics and patterns", color: "purple", lvl: "M",
       words: ["HARRIS TWEED", "TARTAN", "HERRINGBONE", "HOUNDSTOOTH"] }
   ],
   [
-    { name: "Begin with a number", color: "yellow",
+    { name: "Begin with a number", color: "yellow", lvl: "M",
       words: ["FIVER", "TENNER", "SIXTH FORM", "ONESIE"] },
-    { name: "Begin with a drink", color: "green",
+    { name: "Begin with a drink", color: "green", lvl: "H",
       words: ["PORTLAND BILL", "RUMBLE", "TEASPOON", "GINGHAM"] },
-    { name: "End with a number", color: "blue",
+    { name: "End with a number", color: "blue", lvl: "H",
       words: ["WEIGHT", "LISTEN", "ALONE", "FREIGHT"] },
-    { name: "Begin with a planet", color: "purple",
+    { name: "Begin with a planet", color: "purple", lvl: "H",
       words: ["MARSHMALLOW", "EARTHENWARE", "SATURNINE", "PLUTOCRAT"] }
   ],
   [
-    { name: "Begin with a body part", color: "yellow",
+    { name: "Begin with a body part", color: "yellow", lvl: "H",
       words: ["CHINCHILLA", "SHINGLE", "EARL GREY", "LIPSTICK"] },
-    { name: "End with a body part", color: "green",
+    { name: "End with a body part", color: "green", lvl: "H",
       words: ["WORSHIP", "TULIP", "FIRE ALARM", "BULLSEYE"] },
-    { name: "Begin with a month", color: "blue",
+    { name: "Begin with a month", color: "blue", lvl: "H",
       words: ["JANITOR", "APRON", "AUGUR", "DECADE"] },
-    { name: "Begin with an English city", color: "purple",
+    { name: "Begin with an English city", color: "purple", lvl: "H",
       words: ["BATHROBE", "WELLSPRING", "ELYSIAN", "YORKIE"] }
   ],
   [
-    { name: "Begin with a colour", color: "yellow",
+    { name: "Begin with a colour", color: "yellow", lvl: "E",
       words: ["BLUE MOON", "GREEN FINGERS", "YELLOW BELLY", "PURPLE PATCH"] },
-    { name: "Weather idioms", color: "green",
+    { name: "Weather idioms", color: "green", lvl: "E",
       words: ["UNDER THE WEATHER", "STEAL SOMEONE'S THUNDER", "STORM IN A TEACUP", "ON CLOUD NINE"] },
-    { name: "Begin with a body part", color: "blue",
+    { name: "Begin with a body part", color: "blue", lvl: "M",
       words: ["HEAD START", "HAND OVER FIST", "EAR TO THE GROUND", "NOSE DIVE"] },
-    { name: "Food idioms", color: "purple",
+    { name: "Food idioms", color: "purple", lvl: "E",
       words: ["PIECE OF CAKE", "SPILL THE BEANS", "COOL AS A CUCUMBER", "BREAD AND BUTTER"] }
   ],
   [
-    { name: "English spa towns", color: "yellow",
+    { name: "English spa towns", color: "yellow", lvl: "M",
       words: ["BATH", "HARROGATE", "BUXTON", "TUNBRIDGE WELLS"] },
-    { name: "Outer Hebrides", color: "green",
+    { name: "Outer Hebrides", color: "green", lvl: "M",
       words: ["HARRIS", "LEWIS", "BARRA", "SOUTH UIST"] },
-    { name: "Cornish fishing villages", color: "blue",
+    { name: "Cornish fishing villages", color: "blue", lvl: "M",
       words: ["PADSTOW", "MEVAGISSEY", "MOUSEHOLE", "PORT ISAAC"] },
-    { name: "Ferry ports", color: "purple",
+    { name: "Ferry ports", color: "purple", lvl: "M",
       words: ["DOVER", "HARWICH", "FISHGUARD", "PEMBROKE DOCK"] }
   ],
   [
-    { name: "Beatles songs", color: "yellow",
+    { name: "Beatles songs", color: "yellow", lvl: "E",
       words: ["HEY JUDE", "LET IT BE", "YELLOW SUBMARINE", "ELEANOR RIGBY"] },
-    { name: "Queen songs", color: "green",
+    { name: "Queen songs", color: "green", lvl: "E",
       words: ["BOHEMIAN RHAPSODY", "RADIO GA GA", "DON'T STOP ME NOW", "SOMEBODY TO LOVE"] },
-    { name: "Oasis songs", color: "blue",
+    { name: "Oasis songs", color: "blue", lvl: "E",
       words: ["WONDERWALL", "CHAMPAGNE SUPERNOVA", "DON'T LOOK BACK IN ANGER", "LIVE FOREVER"] },
-    { name: "UK Eurovision winners", color: "purple",
+    { name: "UK Eurovision winners", color: "purple", lvl: "M",
       words: ["PUPPET ON A STRING", "BOOM BANG A BANG", "MAKING YOUR MIND UP", "LOVE SHINE A LIGHT"] }
   ],
   [
-    { name: "End with a colour", color: "yellow",
+    { name: "End with a colour", color: "yellow", lvl: "E",
       words: ["ROYAL BLUE", "RACING GREEN", "BRICK RED", "SHOCKING PINK"] },
-    { name: "End with a day of the week", color: "green",
+    { name: "End with a day of the week", color: "green", lvl: "E",
       words: ["BLACK FRIDAY", "MAUNDY THURSDAY", "ASH WEDNESDAY", "PANCAKE TUESDAY"] },
-    { name: "Begin with a fruit", color: "blue",
+    { name: "Begin with a fruit", color: "blue", lvl: "M",
       words: ["APPLE CRUMBLE", "LEMON CURD", "GOOSEBERRY FOOL", "DAMSON JAM"] },
-    { name: "Begin with a vegetable", color: "purple",
+    { name: "Begin with a vegetable", color: "purple", lvl: "M",
       words: ["CARROT CAKE", "PEA SOUP", "ONION BHAJI", "LEEK AND POTATO"] }
   ],
   [
-    { name: "Cockney slang for body parts", color: "yellow",
+    { name: "Cockney slang for body parts", color: "yellow", lvl: "E",
       words: ["PLATES", "LOAF", "BOAT", "BARNET"] },
-    { name: "London boroughs", color: "green",
+    { name: "London boroughs", color: "green", lvl: "M",
       words: ["BEXLEY", "TOWER HAMLETS", "ENFIELD", "HACKNEY"] },
-    { name: "Regional bread rolls", color: "blue",
+    { name: "Regional bread rolls", color: "blue", lvl: "M",
       words: ["BAP", "COB", "BARM", "STOTTIE CAKE"] },
-    { name: "Boats on British waterways", color: "purple",
+    { name: "Boats on British waterways", color: "purple", lvl: "M",
       words: ["PUNT", "WHERRY", "NARROW BOAT", "BARGE"] }
   ],
   [
-    { name: "Shades of colour", color: "yellow",
+    { name: "Shades of colour", color: "yellow", lvl: "M",
       words: ["TEAL", "DUCK EGG", "CERISE", "MAGENTA"] },
-    { name: "Fruits", color: "green",
+    { name: "Fruits", color: "green", lvl: "E",
       words: ["LEMON", "LIME", "PLUM", "DAMSON"] },
-    { name: "Mobile networks", color: "blue",
+    { name: "Mobile networks", color: "blue", lvl: "M",
       words: ["ORANGE", "TESCO MOBILE", "THREE", "EE"] },
-    { name: "Apple varieties", color: "purple",
+    { name: "Apple varieties", color: "purple", lvl: "M",
       words: ["BRAMLEY", "COX", "EGREMONT RUSSET", "BRAEBURN"] }
   ],
   [
-    { name: "Slang for money", color: "yellow",
+    { name: "Slang for money", color: "yellow", lvl: "E",
       words: ["QUID", "FIVER", "BAG OF SAND", "GRAND"] },
-    { name: "Slang for a drink", color: "green",
+    { name: "Slang for a drink", color: "green", lvl: "M",
       words: ["ONE FOR THE ROAD", "TOT", "DRAM", "NIP"] },
-    { name: "Freshwater fish", color: "blue",
+    { name: "Freshwater fish", color: "blue", lvl: "H",
       words: ["PIKE", "DACE", "TENCH", "MIRROR CARP"] },
-    { name: "Ways to complain", color: "purple",
+    { name: "Ways to complain", color: "purple", lvl: "E",
       words: ["MOAN", "WHINGE", "GRUMBLE", "KICK UP A FUSS"] }
   ],
   [
-    { name: "London landmarks", color: "yellow",
+    { name: "London landmarks", color: "yellow", lvl: "E",
       words: ["BIG BEN", "THE SHARD", "THE GHERKIN", "MARBLE ARCH"] },
-    { name: "British inventions", color: "green",
+    { name: "British inventions", color: "green", lvl: "E",
       words: ["SPINNING JENNY", "PENICILLIN", "JET ENGINE", "WORLD WIDE WEB"] },
-    { name: "Cockney rhyming slang", color: "blue",
+    { name: "Cockney rhyming slang", color: "blue", lvl: "E",
       words: ["APPLES AND PEARS", "DOG AND BONE", "TEA LEAF", "ROSIE LEE"] },
-    { name: "British dishes with odd names", color: "purple",
+    { name: "British dishes with odd names", color: "purple", lvl: "E",
       words: ["BUBBLE AND SQUEAK", "TOAD IN THE HOLE", "SPOTTED DICK", "BANGERS AND MASH"] }
   ],
   [
-    { name: "Common pub names", color: "yellow",
+    { name: "Common pub names", color: "yellow", lvl: "E",
       words: ["RED LION", "ROYAL OAK", "WHITE HART", "SHIP INN"] },
-    { name: "Fictional sleuths and spies", color: "green",
+    { name: "Fictional sleuths and spies", color: "green", lvl: "E",
       words: ["MISS MARPLE", "JAMES BOND", "HERCULE POIROT", "INSPECTOR MORSE"] },
-    { name: "National parks", color: "blue",
+    { name: "National parks", color: "blue", lvl: "M",
       words: ["BRECON BEACONS", "PEMBROKESHIRE COAST", "LOCH LOMOND", "THE BROADS"] },
-    { name: "Pantomimes", color: "purple",
+    { name: "Pantomimes", color: "purple", lvl: "E",
       words: ["SNOW WHITE", "PUSS IN BOOTS", "DICK WHITTINGTON", "JACK AND THE BEANSTALK"] }
   ],
   [
-    { name: "Prime ministers", color: "yellow",
+    { name: "Prime ministers", color: "yellow", lvl: "E",
       words: ["CHURCHILL", "THATCHER", "ATTLEE", "LLOYD GEORGE"] },
-    { name: "Royal houses", color: "green",
+    { name: "Royal houses", color: "green", lvl: "E",
       words: ["TUDOR", "STUART", "WINDSOR", "HANOVER"] },
-    { name: "Famous battles", color: "blue",
+    { name: "Famous battles", color: "blue", lvl: "E",
       words: ["BOSWORTH FIELD", "AGINCOURT", "TRAFALGAR", "WATERLOO"] },
-    { name: "Wives of Henry VIII", color: "purple",
+    { name: "Wives of Henry VIII", color: "purple", lvl: "M",
       words: ["BOLEYN", "ANNE OF CLEVES", "PARR", "HOWARD"] }
   ],
   [
-    { name: "British scientists", color: "yellow",
+    { name: "British scientists", color: "yellow", lvl: "E",
       words: ["NEWTON", "DARWIN", "ROSALIND FRANKLIN", "FARADAY"] },
-    { name: "British engineers and architects", color: "green",
+    { name: "British engineers and architects", color: "green", lvl: "M",
       words: ["BRUNEL", "INIGO JONES", "STEPHENSON", "WREN"] },
-    { name: "British explorers", color: "blue",
+    { name: "British explorers", color: "blue", lvl: "E",
       words: ["SCOTT", "SHACKLETON", "CAPTAIN COOK", "DRAKE"] },
-    { name: "Famous Alans", color: "purple",
+    { name: "Famous Alans", color: "purple", lvl: "H",
       words: ["TURING", "SUGAR", "PARTRIDGE", "BENNETT"] }
   ],
   [
-    { name: "Types of rain", color: "yellow",
+    { name: "Types of rain", color: "yellow", lvl: "E",
       words: ["DRIZZLE", "SHOWER", "DOWNPOUR", "CATS AND DOGS"] },
-    { name: "Seaside staples", color: "green",
+    { name: "Seaside staples", color: "green", lvl: "E",
       words: ["DECKCHAIR", "WINDBREAK", "CANDYFLOSS", "DONKEY RIDE"] },
-    { name: "Fish and chip shop fish", color: "blue",
+    { name: "Fish and chip shop fish", color: "blue", lvl: "E",
       words: ["HADDOCK", "PLAICE", "COD", "ROCK SALMON"] },
-    { name: "Shipping forecast areas", color: "purple",
+    { name: "Shipping forecast areas", color: "purple", lvl: "H",
       words: ["DOGGER", "FISHER", "LUNDY", "GERMAN BIGHT"] }
   ],
   [
-    { name: "Old British coins", color: "yellow",
+    { name: "Old British coins", color: "yellow", lvl: "E",
       words: ["FARTHING", "SHILLING", "GUINEA", "HALF CROWN"] },
-    { name: "Supermarkets", color: "green",
+    { name: "Supermarkets", color: "green", lvl: "E",
       words: ["TESCO", "ASDA", "MARKS AND SPENCER", "WAITROSE"] },
-    { name: "High street banks", color: "blue",
+    { name: "High street banks", color: "blue", lvl: "E",
       words: ["BARCLAYS", "LLOYDS", "NATWEST", "HALIFAX"] },
-    { name: "Famous department stores", color: "purple",
+    { name: "Famous department stores", color: "purple", lvl: "E",
       words: ["HARRODS", "SELFRIDGES", "LIBERTY", "FORTNUM AND MASON"] }
   ],
   [
-    { name: "Cluedo suspects", color: "yellow",
+    { name: "Cluedo suspects", color: "yellow", lvl: "E",
       words: ["MISS SCARLETT", "MUSTARD", "PEACOCK", "PLUM"] },
-    { name: "Cluedo weapons", color: "green",
+    { name: "Cluedo weapons", color: "green", lvl: "E",
       words: ["CANDLESTICK", "LEAD PIPE", "ROPE", "REVOLVER"] },
-    { name: "Cluedo rooms", color: "blue",
+    { name: "Cluedo rooms", color: "blue", lvl: "E",
       words: ["CONSERVATORY", "BALLROOM", "LOUNGE", "STUDY"] },
-    { name: "Monopoly tokens", color: "purple",
+    { name: "Monopoly tokens", color: "purple", lvl: "E",
       words: ["THIMBLE", "BOOT", "TOP HAT", "SCOTTIE DOG"] }
   ],
   [
-    { name: "Christmas dinner", color: "yellow",
+    { name: "Christmas dinner", color: "yellow", lvl: "E",
       words: ["TURKEY", "SPROUTS", "STUFFING", "GRAVY"] },
-    { name: "Bonfire Night", color: "green",
+    { name: "Bonfire Night", color: "green", lvl: "E",
       words: ["SPARKLER", "CATHERINE WHEEL", "ROCKET", "BANGER"] },
-    { name: "Panto staples", color: "blue",
+    { name: "Panto staples", color: "blue", lvl: "E",
       words: ["DAME", "PRINCIPAL BOY", "PANTOMIME HORSE", "FAIRY GODMOTHER"] },
-    { name: "Easter treats", color: "purple",
+    { name: "Easter treats", color: "purple", lvl: "E",
       words: ["SIMNEL CAKE", "CREME EGG", "HOT CROSS BUN", "EASTER BUNNY"] }
   ],
   [
-    { name: "Bond actors", color: "yellow",
+    { name: "Bond actors", color: "yellow", lvl: "E",
       words: ["CONNERY", "DALTON", "BROSNAN", "CRAIG"] },
-    { name: "British sculptors", color: "green",
+    { name: "British sculptors", color: "green", lvl: "H",
       words: ["MOORE", "HEPWORTH", "GORMLEY", "EPSTEIN"] },
-    { name: "Scottish rivers", color: "blue",
+    { name: "Scottish rivers", color: "blue", lvl: "M",
       words: ["TAY", "SPEY", "DEE", "CLYDE"] },
-    { name: "Hairstyles", color: "purple",
+    { name: "Hairstyles", color: "purple", lvl: "M",
       words: ["PIXIE CUT", "MULLET", "SHORT BACK AND SIDES", "BOB"] }
   ],
   [
-    { name: "Pencil case items", color: "yellow",
+    { name: "Pencil case items", color: "yellow", lvl: "M",
       words: ["LEAD", "SET SQUARE", "RULER", "SHARPENER"] },
-    { name: "Types of curtain", color: "green",
+    { name: "Types of curtain", color: "green", lvl: "H",
       words: ["IRON", "SHOWER", "NET", "STAGE"] },
-    { name: "Laundry jobs", color: "blue",
+    { name: "Laundry jobs", color: "blue", lvl: "H",
       words: ["PRESS", "STEAM", "FOLD", "PEG OUT"] },
-    { name: "Hot drinks", color: "purple",
+    { name: "Hot drinks", color: "purple", lvl: "E",
       words: ["COCOA", "MOCHA", "LATTE", "HOT TODDY"] }
   ],
   [
-    { name: "Slang for a head", color: "yellow",
+    { name: "Slang for a head", color: "yellow", lvl: "E",
       words: ["BONCE", "NOGGIN", "NOODLE", "NUT"] },
-    { name: "Slang for hit", color: "green",
+    { name: "Slang for hit", color: "green", lvl: "M",
       words: ["FOURPENNY ONE", "WALLOP", "BELT", "SOCK"] },
-    { name: "Slang for an idiot", color: "blue",
+    { name: "Slang for an idiot", color: "blue", lvl: "E",
       words: ["BERK", "DOZY MARE", "PRAT", "PLONKER"] },
-    { name: "Sandwich slang", color: "purple",
+    { name: "Sandwich slang", color: "purple", lvl: "M",
       words: ["BUTTY", "SARNIE", "SANGER", "BAP"] }
   ],
   [
-    { name: "Puddings", color: "yellow",
+    { name: "Puddings", color: "yellow", lvl: "E",
       words: ["ROLY-POLY", "SPOTTED DICK", "ETON MESS", "CRUMBLE"] },
-    { name: "British cheeses", color: "green",
+    { name: "British cheeses", color: "green", lvl: "E",
       words: ["CHEDDAR", "STILTON", "CAERPHILLY", "DOUBLE GLOUCESTER"] },
-    { name: "English counties", color: "blue",
+    { name: "English counties", color: "blue", lvl: "E",
       words: ["CHESHIRE", "KENT", "DORSET", "COUNTY DURHAM"] },
-    { name: "___ pie", color: "purple",
+    { name: "___ pie", color: "purple", lvl: "M",
       words: ["SHEPHERD'S", "COTTAGE", "STEAK AND KIDNEY", "PORK"] }
   ],
   [
-    { name: "The Beatles", color: "yellow",
+    { name: "The Beatles", color: "yellow", lvl: "E",
       words: ["JOHN", "PAUL", "GEORGE", "RINGO"] },
-    { name: "English monarchs", color: "green",
+    { name: "English monarchs", color: "green", lvl: "M",
       words: ["HENRY", "EDWARD", "WILLIAM", "RICHARD"] },
-    { name: "Names in Beatles songs", color: "blue",
+    { name: "Names in Beatles songs", color: "blue", lvl: "H",
       words: ["ELEANOR", "LUCY", "PRUDENCE", "MICHELLE"] },
-    { name: "Spice Girls", color: "purple",
+    { name: "Spice Girls", color: "purple", lvl: "M",
       words: ["GERI", "EMMA", "VICTORIA", "MELANIE"] }
   ],
   [
-    { name: "Biscuits", color: "yellow",
+    { name: "Biscuits", color: "yellow", lvl: "E",
       words: ["HOBNOB", "CUSTARD CREAM", "BOURBON", "GARIBALDI"] },
-    { name: "Public schools", color: "green",
+    { name: "Public schools", color: "green", lvl: "M",
       words: ["ETON", "STOWE", "WINCHESTER", "CHARTERHOUSE"] },
-    { name: "London boroughs", color: "blue",
+    { name: "London boroughs", color: "blue", lvl: "M",
       words: ["SUTTON", "LEWISHAM", "HARROW", "BARKING AND DAGENHAM"] },
-    { name: "Slang for mad", color: "purple",
+    { name: "Slang for mad", color: "purple", lvl: "E",
       words: ["BARKING", "BONKERS", "BATTY", "ROUND THE BEND"] }
   ],
   [
-    { name: "Minced oaths", color: "yellow",
+    { name: "Minced oaths", color: "yellow", lvl: "E",
       words: ["GORDON BENNETT", "CRIKEY", "BLIMEY", "BLOOMING"] },
-    { name: "Swear words", color: "green",
+    { name: "Swear words", color: "green", lvl: "E",
       words: ["BOLLOCKS", "BUGGER", "BLOODY", "SOD"] },
-    { name: "Insults for a fool", color: "blue",
+    { name: "Insults for a fool", color: "blue", lvl: "E",
       words: ["TOSSER", "WANKER", "PILLOCK", "SILLY BILLY"] },
-    { name: "Slang for the backside", color: "purple",
+    { name: "Slang for the backside", color: "purple", lvl: "E",
       words: ["ARSE", "BUM", "RUMP", "BEHIND"] }
   ],
   [
-    { name: "Slang for cheek", color: "yellow",
+    { name: "Slang for cheek", color: "yellow", lvl: "E",
       words: ["LIP", "SAUCE", "CHEEK", "BRASS NECK"] },
-    { name: "Old-fashioned insults", color: "green",
+    { name: "Old-fashioned insults", color: "green", lvl: "M",
       words: ["CAD", "BOUNDER", "BAD HAT", "SCOUNDREL"] },
-    { name: "Places that sound rude", color: "blue",
+    { name: "Places that sound rude", color: "blue", lvl: "M",
       words: ["SCUNTHORPE", "WETWANG", "COCKERMOUTH", "BROWN WILLY"] },
-    { name: "Farting", color: "purple",
+    { name: "Farting", color: "purple", lvl: "E",
       words: ["PUM", "TRUMP", "BLOW OFF", "LETTING ONE GO"] }
   ],
   [
-    { name: "Ways to tell someone to go away", color: "yellow",
+    { name: "Ways to tell someone to go away", color: "yellow", lvl: "E",
       words: ["SLING YOUR HOOK", "HOP IT", "GET LOST", "BOG OFF"] },
-    { name: "Slang for a lout", color: "green",
+    { name: "Slang for a lout", color: "green", lvl: "E",
       words: ["YOB", "LOUT", "OAF", "THUG"] },
-    { name: "Slang for rubbish", color: "blue",
+    { name: "Slang for rubbish", color: "blue", lvl: "E",
       words: ["NAFF", "PANTS", "CRAP", "TOSH"] },
-    { name: "Rude gestures", color: "purple",
+    { name: "Rude gestures", color: "purple", lvl: "E",
       words: ["V SIGN", "RASPBERRY", "MOONING", "TWO FINGERS"] }
   ],
   [
-    { name: "Rhyming slang for money", color: "yellow",
+    { name: "Rhyming slang for money", color: "yellow", lvl: "M",
       words: ["LADY GODIVA", "PONY", "MONKEY", "BEES AND HONEY"] },
-    { name: "Rhyming slang for body parts", color: "green",
+    { name: "Rhyming slang for body parts", color: "green", lvl: "M",
       words: ["BOAT RACE", "PLATES OF MEAT", "MINCE PIES", "LOAF OF BREAD"] },
-    { name: "Rhyming slang for food and drink", color: "blue",
+    { name: "Rhyming slang for food and drink", color: "blue", lvl: "H",
       words: ["RUBY MURRAY", "ROSIE LEE", "PIG'S EAR", "BRITNEY SPEARS"] },
-    { name: "Rhyming slang for things", color: "purple",
+    { name: "Rhyming slang for things", color: "purple", lvl: "E",
       words: ["DOG AND BONE", "APPLES AND PEARS", "JAM JAR", "SYRUP OF FIGS"] }
   ],
   [
-    { name: "Rhyming slang for clothing", color: "yellow",
+    { name: "Rhyming slang for clothing", color: "yellow", lvl: "H",
       words: ["DAISY ROOTS", "WHISTLE AND FLUTE", "DICKY DIRT", "TITFER"] },
-    { name: "Rhyming slang for cash", color: "green",
+    { name: "Rhyming slang for cash", color: "green", lvl: "H",
       words: ["AYRTON SENNA", "SAUSAGE AND MASH", "BREAD AND HONEY", "BRASS"] },
-    { name: "Rhyming slang for drinks", color: "blue",
+    { name: "Rhyming slang for drinks", color: "blue", lvl: "H",
       words: ["VERA LYNN", "TOM CRUISE", "BRAHMS AND LISZT", "GARY GLITTER"] },
-    { name: "Rhyming slang for body parts", color: "purple",
+    { name: "Rhyming slang for body parts", color: "purple", lvl: "H",
       words: ["BACON AND EGGS", "CHALK FARM", "NORTH AND SOUTH", "HAMPSTEAD HEATH"] }
   ],
   [
-    { name: "Archaic pronouns", color: "yellow",
+    { name: "Archaic pronouns", color: "yellow", lvl: "E",
       words: ["THOU", "THEE", "THY", "YE"] },
-    { name: "Archaic verb forms", color: "green",
+    { name: "Archaic verb forms", color: "green", lvl: "M",
       words: ["ART", "HATH", "DOTH", "WILT"] },
-    { name: "Archaic interjections", color: "blue",
+    { name: "Archaic interjections", color: "blue", lvl: "M",
       words: ["HARK", "GOOD MORROW", "PRITHEE", "FORSOOTH"] },
-    { name: "Archaic words for where and from where", color: "purple",
+    { name: "Archaic words for where and from where", color: "purple", lvl: "H",
       words: ["WHENCE", "WHITHER", "HENCE", "THENCE"] }
   ],
   [
-    { name: "Old units of measure", color: "yellow",
+    { name: "Old units of measure", color: "yellow", lvl: "E",
       words: ["FATHOM", "FURLONG", "LEAGUE", "CUBIT"] },
-    { name: "Medieval weapons", color: "green",
+    { name: "Medieval weapons", color: "green", lvl: "M",
       words: ["HALBERD", "MORNING STAR", "MACE", "LONGBOW"] },
-    { name: "Medieval food and drink", color: "blue",
+    { name: "Medieval food and drink", color: "blue", lvl: "M",
       words: ["MEAD", "WASSAIL", "POTTAGE", "SMALL BEER"] },
-    { name: "Old words for people", color: "purple",
+    { name: "Old words for people", color: "purple", lvl: "H",
       words: ["SWAIN", "WIGHT", "YEOMAN", "MAIDEN"] }
   ],
   [
-    { name: "Archaic words for perhaps", color: "yellow",
+    { name: "Archaic words for perhaps", color: "yellow", lvl: "M",
       words: ["PERCHANCE", "MAYHAP", "PERADVENTURE", "HAPLY"] },
-    { name: "Old ways to say yes", color: "green",
+    { name: "Old ways to say yes", color: "green", lvl: "E",
       words: ["YEA", "AYE", "VERILY", "AMEN"] },
-    { name: "Once had a wider meaning", color: "blue",
+    { name: "Once had a wider meaning", color: "blue", lvl: "H",
       words: ["MEAT", "CORN", "STARVE", "GIRL"] },
-    { name: "Meanings that have drifted far", color: "purple",
+    { name: "Meanings that have drifted far", color: "purple", lvl: "H",
       words: ["NICE", "SILLY", "AWFUL", "FOND"] }
   ],
   [
-    { name: "Rude words for a stupid person", color: "yellow",
+    { name: "Rude words for a stupid person", color: "yellow", lvl: "E",
       words: ["DIPSTICK", "NUMPTY", "MORON", "MUPPET"] },
-    { name: "Slang for having a wee", color: "green",
+    { name: "Slang for having a wee", color: "green", lvl: "E",
       words: ["PISS", "WEE", "TINKLE", "SPEND A PENNY"] },
-    { name: "Ways to say annoyed", color: "blue",
+    { name: "Ways to say annoyed", color: "blue", lvl: "E",
       words: ["MIFFED", "IN A STROP", "CHEESED OFF", "NARKED"] },
-    { name: "Slang for being sick", color: "purple",
+    { name: "Slang for being sick", color: "purple", lvl: "E",
       words: ["SPEW", "PUKE", "HEAVE", "TECHNICOLOUR YAWN"] }
   ],
   [
-    { name: "Ways to say shut up", color: "yellow",
+    { name: "Ways to say shut up", color: "yellow", lvl: "E",
       words: ["BELT UP", "PIPE DOWN", "ZIP IT", "SHUT YOUR GOB"] },
-    { name: "Slang for the mouth", color: "green",
+    { name: "Slang for the mouth", color: "green", lvl: "E",
       words: ["GOB", "TRAP", "CHOPS", "KISSER"] },
-    { name: "Rude words for rubbish", color: "blue",
+    { name: "Rude words for rubbish", color: "blue", lvl: "E",
       words: ["TRIPE", "BILGE", "ROT", "TWADDLE"] },
-    { name: "Slang for the nose", color: "purple",
+    { name: "Slang for the nose", color: "purple", lvl: "E",
       words: ["SNOUT", "CONK", "BEAK", "HOOTER"] }
   ],
   [
-    { name: "Words for a telling-off", color: "yellow",
+    { name: "Words for a telling-off", color: "yellow", lvl: "E",
       words: ["ROLLICKING", "BOLLOCKING", "DRESSING DOWN", "TICKING OFF"] },
-    { name: "Words for a fuss", color: "green",
+    { name: "Words for a fuss", color: "green", lvl: "E",
       words: ["PALAVER", "KERFUFFLE", "HULLABALOO", "SONG AND DANCE"] },
-    { name: "Words for a scrap", color: "blue",
+    { name: "Words for a scrap", color: "blue", lvl: "E",
       words: ["BUST-UP", "SCRAP", "FISTICUFFS", "SCUFFLE"] },
-    { name: "Slang for kissing", color: "purple",
+    { name: "Slang for kissing", color: "purple", lvl: "E",
       words: ["SNOG", "SMOOCH", "CANOODLE", "TONSIL TENNIS"] }
   ],
   [
-    { name: "Shakespeare comedies", color: "yellow",
+    { name: "Shakespeare comedies", color: "yellow", lvl: "E",
       words: ["TWELFTH NIGHT", "AS YOU LIKE IT", "MUCH ADO ABOUT NOTHING", "THE TAMING OF THE SHREW"] },
-    { name: "Shakespeare history plays", color: "green",
+    { name: "Shakespeare history plays", color: "green", lvl: "M",
       words: ["HENRY V", "RICHARD III", "KING JOHN", "EDWARD III"] },
-    { name: "Shakespeare tragedies", color: "blue",
+    { name: "Shakespeare tragedies", color: "blue", lvl: "M",
       words: ["ROMEO AND JULIET", "JULIUS CAESAR", "ANTONY AND CLEOPATRA", "TITUS ANDRONICUS"] },
-    { name: "Shakespeare late romances", color: "purple",
+    { name: "Shakespeare late romances", color: "purple", lvl: "H",
       words: ["THE TEMPEST", "CYMBELINE", "PERICLES", "THE WINTER'S TALE"] }
   ],
   [
-    { name: "Hamlet characters", color: "yellow",
+    { name: "Hamlet characters", color: "yellow", lvl: "M",
       words: ["OPHELIA", "POLONIUS", "LAERTES", "HORATIO"] },
-    { name: "Macbeth characters", color: "green",
+    { name: "Macbeth characters", color: "green", lvl: "E",
       words: ["BANQUO", "MACDUFF", "DUNCAN", "LADY MACBETH"] },
-    { name: "Romeo and Juliet characters", color: "blue",
+    { name: "Romeo and Juliet characters", color: "blue", lvl: "M",
       words: ["MERCUTIO", "TYBALT", "BENVOLIO", "FRIAR LAURENCE"] },
-    { name: "A Midsummer Night's Dream characters", color: "purple",
+    { name: "A Midsummer Night's Dream characters", color: "purple", lvl: "M",
       words: ["PUCK", "OBERON", "PETER QUINCE", "BOTTOM"] }
   ],
   [
-    { name: "Shakespearean villains", color: "yellow",
+    { name: "Shakespearean villains", color: "yellow", lvl: "M",
       words: ["IAGO", "EDMUND", "DON JOHN", "SHYLOCK"] },
-    { name: "Comic Shakespeare characters", color: "green",
+    { name: "Comic Shakespeare characters", color: "green", lvl: "M",
       words: ["DOGBERRY", "FALSTAFF", "MALVOLIO", "SIR TOBY BELCH"] },
-    { name: "Shakespeare heroines who disguise themselves as men", color: "blue",
+    { name: "Shakespeare heroines who disguise themselves as men", color: "blue", lvl: "H",
       words: ["VIOLA", "ROSALIND", "PORTIA", "IMOGEN"] },
-    { name: "Shakespeare's fools", color: "purple",
+    { name: "Shakespeare's fools", color: "purple", lvl: "H",
       words: ["FESTE", "TOUCHSTONE", "LAUNCE", "YORICK"] }
   ],
   [
-    { name: "Words coined by Shakespeare", color: "yellow",
+    { name: "Words coined by Shakespeare", color: "yellow", lvl: "H",
       words: ["ASSASSINATION", "BEDROOM", "LONELY", "EYEBALL"] },
-    { name: "Phrases from Shakespeare", color: "green",
+    { name: "Phrases from Shakespeare", color: "green", lvl: "M",
       words: ["BREAK THE ICE", "WILD GOOSE CHASE", "FOREGONE CONCLUSION", "HEART ON YOUR SLEEVE"] },
-    { name: "Famous Shakespeare lines", color: "blue",
+    { name: "Famous Shakespeare lines", color: "blue", lvl: "E",
       words: ["TO BE OR NOT TO BE", "ALAS POOR YORICK", "OUT DAMNED SPOT", "ET TU BRUTE"] },
-    { name: "Shakespeare's life", color: "purple",
+    { name: "Shakespeare's life", color: "purple", lvl: "M",
       words: ["THE GLOBE", "STRATFORD", "HATHAWAY", "FIRST FOLIO"] }
   ],
   [
-    { name: "More Dickens novels", color: "yellow",
+    { name: "More Dickens novels", color: "yellow", lvl: "E",
       words: ["DAVID COPPERFIELD", "A TALE OF TWO CITIES", "NICHOLAS NICKLEBY", "LITTLE DORRIT"] },
-    { name: "A Christmas Carol characters", color: "green",
+    { name: "A Christmas Carol characters", color: "green", lvl: "E",
       words: ["BOB CRATCHIT", "TINY TIM", "JACOB MARLEY", "FEZZIWIG"] },
-    { name: "Oliver Twist characters", color: "blue",
+    { name: "Oliver Twist characters", color: "blue", lvl: "E",
       words: ["BILL SIKES", "NANCY", "ARTFUL DODGER", "MR BUMBLE"] },
-    { name: "Great Expectations characters", color: "purple",
+    { name: "Great Expectations characters", color: "purple", lvl: "M",
       words: ["PIP", "ESTELLA", "MAGWITCH", "JAGGERS"] }
   ],
   [
-    { name: "Dickens villains", color: "yellow",
+    { name: "Dickens villains", color: "yellow", lvl: "M",
       words: ["URIAH HEEP", "DANIEL QUILP", "WACKFORD SQUEERS", "MR MURDSTONE"] },
-    { name: "Dickens protagonists", color: "green",
+    { name: "Dickens protagonists", color: "green", lvl: "M",
       words: ["OLIVER", "PIP", "NICHOLAS", "DAVID"] },
-    { name: "Places in Dickens", color: "blue",
+    { name: "Places in Dickens", color: "blue", lvl: "H",
       words: ["THE CIRCUMLOCUTION OFFICE", "FAGIN'S DEN", "THE OLD CURIOSITY SHOP", "BARNARD'S INN"] },
-    { name: "Dickens's life", color: "purple",
+    { name: "Dickens's life", color: "purple", lvl: "H",
       words: ["BOZ", "PORTSMOUTH", "MARSHALSEA", "ROCHESTER"] }
   ],
   [
-    { name: "The Pickwick Papers characters", color: "yellow",
+    { name: "The Pickwick Papers characters", color: "yellow", lvl: "H",
       words: ["SAM WELLER", "ALFRED JINGLE", "MR WINKLE", "AUGUSTUS SNODGRASS"] },
-    { name: "David Copperfield characters", color: "green",
+    { name: "David Copperfield characters", color: "green", lvl: "H",
       words: ["DORA", "AGNES", "STEERFORTH", "BETSEY TROTWOOD"] },
-    { name: "Nicholas Nickleby characters", color: "blue",
+    { name: "Nicholas Nickleby characters", color: "blue", lvl: "H",
       words: ["SMIKE", "NEWMAN NOGGS", "MRS NICKLEBY", "MR CRUMMLES"] },
-    { name: "A Tale of Two Cities characters", color: "purple",
+    { name: "A Tale of Two Cities characters", color: "purple", lvl: "M",
       words: ["SYDNEY CARTON", "LUCIE MANETTE", "JERRY CRUNCHER", "MADAME DEFARGE"] }
   ],
   [
-    { name: "British mammals", color: "yellow",
+    { name: "British mammals", color: "yellow", lvl: "E",
       words: ["BADGER", "FOX", "HEDGEHOG", "OTTER"] },
-    { name: "British birds of prey", color: "green",
+    { name: "British birds of prey", color: "green", lvl: "E",
       words: ["KESTREL", "BUZZARD", "RED KITE", "SPARROWHAWK"] },
-    { name: "British reptiles and amphibians", color: "blue",
+    { name: "British reptiles and amphibians", color: "blue", lvl: "M",
       words: ["ADDER", "SLOW WORM", "NEWT", "NATTERJACK"] },
-    { name: "British butterflies", color: "purple",
+    { name: "British butterflies", color: "purple", lvl: "M",
       words: ["PEACOCK", "RED ADMIRAL", "PAINTED LADY", "BRIMSTONE"] }
   ],
   [
-    { name: "British cattle breeds", color: "yellow",
+    { name: "British cattle breeds", color: "yellow", lvl: "M",
       words: ["HEREFORD", "ABERDEEN ANGUS", "HIGHLAND", "JERSEY"] },
-    { name: "British sheep breeds", color: "green",
+    { name: "British sheep breeds", color: "green", lvl: "H",
       words: ["HERDWICK", "SWALEDALE", "JACOB", "WELSH MOUNTAIN"] },
-    { name: "British pig breeds", color: "blue",
+    { name: "British pig breeds", color: "blue", lvl: "H",
       words: ["GLOUCESTER OLD SPOT", "SADDLEBACK", "TAMWORTH", "BERKSHIRE"] },
-    { name: "British horse and pony breeds", color: "purple",
+    { name: "British horse and pony breeds", color: "purple", lvl: "M",
       words: ["SHETLAND", "CLYDESDALE", "SHIRE", "WELSH COB"] }
   ],
   [
-    { name: "Animal homes", color: "yellow",
+    { name: "Animal homes", color: "yellow", lvl: "M",
       words: ["SETT", "EARTH", "DREY", "HOLT"] },
-    { name: "Collective nouns", color: "green",
+    { name: "Collective nouns", color: "green", lvl: "M",
       words: ["MURMURATION", "PARLIAMENT", "SKEIN", "CHARM"] },
-    { name: "Young animals", color: "blue",
+    { name: "Young animals", color: "blue", lvl: "H",
       words: ["LEVERET", "CYGNET", "ELVER", "SMOLT"] },
-    { name: "Male animals", color: "purple",
+    { name: "Male animals", color: "purple", lvl: "M",
       words: ["COB", "STAG", "DRAKE", "BOAR"] }
   ],
   [
-    { name: "British seabirds", color: "yellow",
+    { name: "British seabirds", color: "yellow", lvl: "E",
       words: ["PUFFIN", "GANNET", "ARCTIC TERN", "KITTIWAKE"] },
-    { name: "British shellfish", color: "green",
+    { name: "British shellfish", color: "green", lvl: "E",
       words: ["COCKLE", "WHELK", "LIMPET", "MUSSEL"] },
-    { name: "Sea mammals", color: "blue",
+    { name: "Sea mammals", color: "blue", lvl: "E",
       words: ["GREY SEAL", "PORPOISE", "DOLPHIN", "MINKE WHALE"] },
-    { name: "Garden insects", color: "purple",
+    { name: "Garden insects", color: "purple", lvl: "E",
       words: ["LADYBIRD", "BUMBLEBEE", "EARWIG", "STAG BEETLE"] }
   ],
   [
-    { name: "Royal pub names", color: "yellow",
+    { name: "Royal pub names", color: "yellow", lvl: "E",
       words: ["KING'S HEAD", "QUEEN'S ARMS", "PRINCE OF WALES", "DUKE OF WELLINGTON"] },
-    { name: "Pub names starting with a colour", color: "green",
+    { name: "Pub names starting with a colour", color: "green", lvl: "E",
       words: ["BLACK HORSE", "WHITE SWAN", "GREEN MAN", "BLUE ANCHOR"] },
-    { name: "Pubs named after trades", color: "blue",
+    { name: "Pubs named after trades", color: "blue", lvl: "M",
       words: ["BAKERS ARMS", "JOLLY FARMER", "WOODMAN", "MALTSTERS"] },
-    { name: "Nautical pub names", color: "purple",
+    { name: "Nautical pub names", color: "purple", lvl: "M",
       words: ["ANCHOR", "LORD NELSON", "MARINERS ARMS", "FISHERMAN'S REST"] }
   ],
   [
-    { name: "Pub chains", color: "yellow",
+    { name: "Pub chains", color: "yellow", lvl: "E",
       words: ["WETHERSPOONS", "GREENE KING", "ALL BAR ONE", "SLUG AND LETTUCE"] },
-    { name: "British breweries", color: "green",
+    { name: "British breweries", color: "green", lvl: "M",
       words: ["ADNAMS", "FULLER'S", "THEAKSTON", "TIMOTHY TAYLOR"] },
-    { name: "Real ales", color: "blue",
+    { name: "Real ales", color: "blue", lvl: "M",
       words: ["LONDON PRIDE", "DOOM BAR", "BOMBARDIER", "OLD PECULIER"] },
-    { name: "Pub phrases", color: "purple",
+    { name: "Pub phrases", color: "purple", lvl: "E",
       words: ["LAST ORDERS", "LOCK-IN", "TIME GENTLEMEN", "TAP ROOM"] }
   ],
   [
-    { name: "Pubs named after monarchs and royals", color: "yellow",
+    { name: "Pubs named after monarchs and royals", color: "yellow", lvl: "E",
       words: ["KING WILLIAM IV", "QUEEN VICTORIA", "PRINCE ALBERT", "DUKE OF YORK"] },
-    { name: "Pubs named after battles", color: "green",
+    { name: "Pubs named after battles", color: "green", lvl: "E",
       words: ["TRAFALGAR", "WATERLOO", "AGINCOURT", "BLENHEIM"] },
-    { name: "Pubs named after writers", color: "blue",
+    { name: "Pubs named after writers", color: "blue", lvl: "M",
       words: ["SHAKESPEARE", "DICKENS", "BYRON", "SAM JOHNSON"] },
-    { name: "Pubs named after plants", color: "purple",
+    { name: "Pubs named after plants", color: "purple", lvl: "M",
       words: ["ROSE AND CROWN", "HOLLY BUSH", "CHERRY TREE", "WHEATSHEAF"] }
   ],
   [
-    { name: "___ owl", color: "yellow",
+    { name: "___ owl", color: "yellow", lvl: "E",
       words: ["BARN", "TAWNY", "LITTLE", "SHORT-EARED"] },
-    { name: "British ducks", color: "green",
+    { name: "British ducks", color: "green", lvl: "M",
       words: ["MALLARD", "TEAL", "WIGEON", "PINTAIL"] },
-    { name: "British waders", color: "blue",
+    { name: "British waders", color: "blue", lvl: "M",
       words: ["CURLEW", "LAPWING", "REDSHANK", "OYSTERCATCHER"] },
-    { name: "British crows", color: "purple",
+    { name: "British crows", color: "purple", lvl: "M",
       words: ["MAGPIE", "JACKDAW", "ROOK", "JAY"] }
   ],
   [
-    { name: "___ tit", color: "yellow",
+    { name: "___ tit", color: "yellow", lvl: "E",
       words: ["BLUE", "GREAT", "COAL", "MARSH"] },
-    { name: "Thrush family", color: "green",
+    { name: "Thrush family", color: "green", lvl: "M",
       words: ["REDWING", "MISTLE THRUSH", "BLACKBIRD", "FIELDFARE"] },
-    { name: "Woodland birds", color: "blue",
+    { name: "Woodland birds", color: "blue", lvl: "M",
       words: ["WOODPECKER", "NUTHATCH", "TREECREEPER", "GOLDCREST"] },
-    { name: "Summer visitors", color: "purple",
+    { name: "Summer visitors", color: "purple", lvl: "M",
       words: ["SWALLOW", "CUCKOO", "SWIFT", "HOUSE MARTIN"] }
   ],
   [
-    { name: "Birds that are also verbs", color: "yellow",
+    { name: "Birds that are also verbs", color: "yellow", lvl: "M",
       words: ["SWALLOW", "ROOK", "DUCK", "GROUSE"] },
-    { name: "Birds with a colour in the name", color: "green",
+    { name: "Birds with a colour in the name", color: "green", lvl: "M",
       words: ["GOLDFINCH", "BLACKCAP", "REDSTART", "GREEN WOODPECKER"] },
-    { name: "Birds named after their call", color: "blue",
+    { name: "Birds named after their call", color: "blue", lvl: "H",
       words: ["CUCKOO", "CHIFFCHAFF", "CURLEW", "PEEWIT"] },
-    { name: "Birds with a body part in the name", color: "purple",
+    { name: "Birds with a body part in the name", color: "purple", lvl: "H",
       words: ["REDSHANK", "WHITETHROAT", "SPOONBILL", "WRYNECK"] }
   ],
   [
-    { name: "Welsh rivers", color: "yellow",
+    { name: "Welsh rivers", color: "yellow", lvl: "H",
       words: ["WYE", "USK", "TAFF", "TEIFI"] },
-    { name: "Yorkshire rivers", color: "green",
+    { name: "Yorkshire rivers", color: "green", lvl: "H",
       words: ["AIRE", "CALDER", "WHARFE", "SWALE"] },
-    { name: "Northern Irish rivers", color: "blue",
+    { name: "Northern Irish rivers", color: "blue", lvl: "H",
       words: ["BANN", "FOYLE", "LAGAN", "ERNE"] },
-    { name: "West Country rivers", color: "purple",
+    { name: "West Country rivers", color: "purple", lvl: "H",
       words: ["EXE", "TAMAR", "BRISTOL AVON", "FAL"] }
   ],
   [
-    { name: "Rivers through English cities", color: "yellow",
+    { name: "Rivers through English cities", color: "yellow", lvl: "M",
       words: ["CAM", "TYNE", "WEAR", "OUSE"] },
-    { name: "Scottish rivers", color: "green",
+    { name: "Scottish rivers", color: "green", lvl: "H",
       words: ["FORTH", "TWEED", "ESK", "NITH"] },
-    { name: "East of England rivers", color: "blue",
+    { name: "East of England rivers", color: "blue", lvl: "H",
       words: ["WAVENEY", "NENE", "WELLAND", "LITTLE OUSE"] },
-    { name: "London's lost rivers", color: "purple",
+    { name: "London's lost rivers", color: "purple", lvl: "H",
       words: ["FLEET", "TYBURN", "WALBROOK", "EFFRA"] }
   ],
   [
-    { name: "Rivers that are also ordinary words", color: "yellow",
+    { name: "Rivers that are also ordinary words", color: "yellow", lvl: "H",
       words: ["WEAR", "DART", "TEST", "TAME"] },
-    { name: "Three-letter rivers", color: "green",
+    { name: "Three-letter rivers", color: "green", lvl: "M",
       words: ["EXE", "WYE", "USK", "CAM"] },
-    { name: "Rivers whose names mean river or water", color: "blue",
+    { name: "Rivers whose names mean river or water", color: "blue", lvl: "H",
       words: ["AVON", "ESK", "OUSE", "DON"] },
-    { name: "Tributaries of the Thames", color: "purple",
+    { name: "Tributaries of the Thames", color: "purple", lvl: "H",
       words: ["KENNET", "CHERWELL", "WEY", "LEA"] }
   ],
   [
-    { name: "Shakespeare tragic heroes", color: "yellow",
+    { name: "Shakespeare tragic heroes", color: "yellow", lvl: "E",
       words: ["HAMLET", "OTHELLO", "MACBETH", "KING LEAR"] },
-    { name: "Dickens orphans", color: "green",
+    { name: "Dickens orphans", color: "green", lvl: "M",
       words: ["OLIVER", "PIP", "LITTLE NELL", "ESTHER"] },
-    { name: "Shakespeare comic lovers", color: "blue",
+    { name: "Shakespeare comic lovers", color: "blue", lvl: "H",
       words: ["ROSALIND", "ORLANDO", "BEATRICE", "BENEDICK"] },
-    { name: "Dickens eccentrics", color: "purple",
+    { name: "Dickens eccentrics", color: "purple", lvl: "M",
       words: ["MICAWBER", "MISS HAVISHAM", "PICKWICK", "GRADGRIND"] }
   ],
   [
-    { name: "Shakespeare settings", color: "yellow",
+    { name: "Shakespeare settings", color: "yellow", lvl: "M",
       words: ["VERONA", "VENICE", "ELSINORE", "ILLYRIA"] },
-    { name: "Dickens fictional towns", color: "green",
+    { name: "Dickens fictional towns", color: "green", lvl: "H",
       words: ["COKETOWN", "MUDFOG", "DINGLEY DELL", "EATANSWILL"] },
-    { name: "Lines from Shakespeare", color: "blue",
+    { name: "Lines from Shakespeare", color: "blue", lvl: "E",
       words: ["ALL THE WORLD'S A STAGE", "WHEREFORE ART THOU ROMEO", "THE QUALITY OF MERCY", "NOW IS THE WINTER OF OUR DISCONTENT"] },
-    { name: "Lines from Dickens", color: "purple",
+    { name: "Lines from Dickens", color: "purple", lvl: "E",
       words: ["BAH HUMBUG", "PLEASE SIR I WANT SOME MORE", "GOD BLESS US EVERY ONE", "IT WAS THE BEST OF TIMES"] }
   ],
   [
-    { name: "Shakespeare fathers", color: "yellow",
+    { name: "Shakespeare fathers", color: "yellow", lvl: "M",
       words: ["LEAR", "POLONIUS", "PROSPERO", "LORD CAPULET"] },
-    { name: "Shakespeare lovers", color: "green",
+    { name: "Shakespeare lovers", color: "green", lvl: "M",
       words: ["ROMEO", "JULIET", "ORLANDO", "FERDINAND"] },
-    { name: "Dickens lawyers", color: "blue",
+    { name: "Dickens lawyers", color: "blue", lvl: "H",
       words: ["JAGGERS", "TULKINGHORN", "WEMMICK", "SAMPSON BRASS"] },
-    { name: "Dickens schoolmasters", color: "purple",
+    { name: "Dickens schoolmasters", color: "purple", lvl: "H",
       words: ["SQUEERS", "GRADGRIND", "CREAKLE", "DR STRONG"] }
   ],
   [
-    { name: "Ealing comedies", color: "yellow",
+    { name: "Ealing comedies", color: "yellow", lvl: "M",
       words: ["THE LADYKILLERS", "PASSPORT TO PIMLICO", "WHISKY GALORE", "KIND HEARTS AND CORONETS"] },
-    { name: "Richard Curtis films", color: "green",
+    { name: "Richard Curtis films", color: "green", lvl: "E",
       words: ["FOUR WEDDINGS AND A FUNERAL", "NOTTING HILL", "LOVE ACTUALLY", "ABOUT TIME"] },
-    { name: "Carry On ___", color: "blue",
+    { name: "Carry On ___", color: "blue", lvl: "E",
       words: ["CAMPING", "SCREAMING", "CLEO", "DOCTOR"] },
-    { name: "Gritty British dramas", color: "purple",
+    { name: "Gritty British dramas", color: "purple", lvl: "E",
       words: ["KES", "BILLY ELLIOT", "THE FULL MONTY", "TRAINSPOTTING"] }
   ],
   [
-    { name: "British film directors", color: "yellow",
+    { name: "British film directors", color: "yellow", lvl: "M",
       words: ["HITCHCOCK", "LEAN", "LOACH", "BOYLE"] },
-    { name: "British acting dames and knights", color: "green",
+    { name: "British acting dames and knights", color: "green", lvl: "E",
       words: ["DENCH", "MIRREN", "MCKELLEN", "HOPKINS"] },
-    { name: "Monty Python films", color: "blue",
+    { name: "Monty Python films", color: "blue", lvl: "E",
       words: ["LIFE OF BRIAN", "THE HOLY GRAIL", "THE MEANING OF LIFE", "AND NOW FOR SOMETHING COMPLETELY DIFFERENT"] },
-    { name: "British family musicals", color: "purple",
+    { name: "British family musicals", color: "purple", lvl: "E",
       words: ["OLIVER!", "MARY POPPINS", "CHITTY CHITTY BANG BANG", "BEDKNOBS AND BROOMSTICKS"] }
   ],
   [
-    { name: "Films named after a place", color: "yellow",
+    { name: "Films named after a place", color: "yellow", lvl: "E",
       words: ["NOTTING HILL", "BRIGHTON ROCK", "PADDINGTON", "DUNKIRK"] },
-    { name: "Films with a number in the title", color: "green",
+    { name: "Films with a number in the title", color: "green", lvl: "M",
       words: ["THE 39 STEPS", "28 DAYS LATER", "THE THIRD MAN", "FOUR LIONS"] },
-    { name: "British war films", color: "blue",
+    { name: "British war films", color: "blue", lvl: "E",
       words: ["1917", "THE DAMBUSTERS", "DARKEST HOUR", "THE BRIDGE ON THE RIVER KWAI"] },
-    { name: "Films with a colour in the title", color: "purple",
+    { name: "Films with a colour in the title", color: "purple", lvl: "H",
       words: ["THE RED SHOES", "A CLOCKWORK ORANGE", "THE BLUE LAMP", "BLACK NARCISSUS"] }
   ],
   [
-    { name: "Rude ways to say drunk", color: "yellow",
+    { name: "Rude ways to say drunk", color: "yellow", lvl: "E",
       words: ["PISSED", "SLOSHED", "TANKED", "OFF YOUR FACE"] },
-    { name: "Rude words for a mean person", color: "green",
+    { name: "Rude words for a mean person", color: "green", lvl: "E",
       words: ["TIGHTARSE", "SKINFLINT", "SCROOGE", "MISER"] },
-    { name: "Exclamations of shock", color: "blue",
+    { name: "Exclamations of shock", color: "blue", lvl: "E",
       words: ["BLOODY HELL", "GOOD GRIEF", "STONE ME", "CRIPES"] },
-    { name: "Rude words for a lazy person", color: "purple",
+    { name: "Rude words for a lazy person", color: "purple", lvl: "E",
       words: ["LAYABOUT", "SLACKER", "SKIVER", "SLOB"] }
   ],
   [
-    { name: "Slang for a beer belly", color: "yellow",
+    { name: "Slang for a beer belly", color: "yellow", lvl: "E",
       words: ["PAUNCH", "BEER BELLY", "SPARE TYRE", "MUFFIN TOP"] },
-    { name: "Slang for a lie", color: "green",
+    { name: "Slang for a lie", color: "green", lvl: "E",
       words: ["WHOPPER", "PORKIE", "FIB", "TALL STORY"] },
-    { name: "Insults for a thick person", color: "blue",
+    { name: "Insults for a thick person", color: "blue", lvl: "E",
       words: ["THICKO", "BONEHEAD", "NINCOMPOOP", "DIMWIT"] },
-    { name: "Rude words for a loudmouth", color: "purple",
+    { name: "Rude words for a loudmouth", color: "purple", lvl: "E",
       words: ["BLABBERMOUTH", "LOUDMOUTH", "WINDBAG", "BIG MOUTH"] }
   ],
   [
-    { name: "Insults", color: "yellow",
+    { name: "Insults", color: "yellow", lvl: "E",
       words: ["TOSSPOT", "TWERP", "SILLY MOO", "GIT"] },
-    { name: "Garden words", color: "green",
+    { name: "Garden words", color: "green", lvl: "M",
       words: ["SOD", "LEAF MOULD", "COMPOST", "MANURE"] },
-    { name: "Words for a mistake", color: "blue",
+    { name: "Words for a mistake", color: "blue", lvl: "E",
       words: ["CLANGER", "BLUNDER", "BOOBOO", "BALLS-UP"] },
-    { name: "Coin toss words", color: "purple",
+    { name: "Coin toss words", color: "purple", lvl: "M",
       words: ["HEADS", "TAILS", "TOSS", "CALL"] }
   ],
   [
-    { name: "Punk bands", color: "yellow",
+    { name: "Punk bands", color: "yellow", lvl: "E",
       words: ["THE CLASH", "SEX PISTOLS", "THE DAMNED", "BUZZCOCKS"] },
-    { name: "New Romantic bands", color: "green",
+    { name: "New Romantic bands", color: "green", lvl: "M",
       words: ["DURAN DURAN", "SPANDAU BALLET", "CULTURE CLUB", "ULTRAVOX"] },
-    { name: "1960s British bands", color: "blue",
+    { name: "1960s British bands", color: "blue", lvl: "M",
       words: ["THE KINKS", "SMALL FACES", "HERMAN'S HERMITS", "THE ZOMBIES"] },
-    { name: "Manchester bands", color: "purple",
+    { name: "Manchester bands", color: "purple", lvl: "M",
       words: ["THE SMITHS", "JOY DIVISION", "THE STONE ROSES", "HAPPY MONDAYS"] }
   ],
   [
-    { name: "British female singers", color: "yellow",
+    { name: "British female singers", color: "yellow", lvl: "E",
       words: ["ADELE", "DUA LIPA", "AMY WINEHOUSE", "KATE BUSH"] },
-    { name: "British male singers", color: "green",
+    { name: "British male singers", color: "green", lvl: "E",
       words: ["ED SHEERAN", "HARRY STYLES", "ELTON JOHN", "DAVID BOWIE"] },
-    { name: "British pop duos", color: "blue",
+    { name: "British pop duos", color: "blue", lvl: "E",
       words: ["WHAM!", "PET SHOP BOYS", "ERASURE", "EURYTHMICS"] },
-    { name: "Pop stars known by one name", color: "purple",
+    { name: "Pop stars known by one name", color: "purple", lvl: "M",
       words: ["LULU", "SADE", "SANDIE", "DUSTY"] }
   ],
   [
-    { name: "Heavy metal bands", color: "yellow",
+    { name: "Heavy metal bands", color: "yellow", lvl: "M",
       words: ["IRON MAIDEN", "JUDAS PRIEST", "MOTORHEAD", "SAXON"] },
-    { name: "Bands with a colour in the name", color: "green",
+    { name: "Bands with a colour in the name", color: "green", lvl: "M",
       words: ["SIMPLY RED", "DEEP PURPLE", "BLACK SABBATH", "BLUE"] },
-    { name: "Prog rock bands", color: "blue",
+    { name: "Prog rock bands", color: "blue", lvl: "M",
       words: ["PINK FLOYD", "GENESIS", "YES", "KING CRIMSON"] },
-    { name: "Liverpool bands", color: "purple",
+    { name: "Liverpool bands", color: "purple", lvl: "H",
       words: ["ATOMIC KITTEN", "THE LA'S", "ECHO AND THE BUNNYMEN", "THE SEARCHERS"] }
   ],
   [
-    { name: "Bond films", color: "yellow",
+    { name: "Bond films", color: "yellow", lvl: "E",
       words: ["SKYFALL", "GOLDFINGER", "THUNDERBALL", "MOONRAKER"] },
-    { name: "British rom-coms", color: "green",
+    { name: "British rom-coms", color: "green", lvl: "E",
       words: ["BRIDGET JONES'S DIARY", "ONE DAY", "THE HOLIDAY", "ABOUT A BOY"] },
-    { name: "British crime capers", color: "blue",
+    { name: "British crime capers", color: "blue", lvl: "E",
       words: ["THE ITALIAN JOB", "LOCK STOCK AND TWO SMOKING BARRELS", "SNATCH", "THE LONG GOOD FRIDAY"] },
-    { name: "British period films", color: "purple",
+    { name: "British period films", color: "purple", lvl: "M",
       words: ["PRIDE AND PREJUDICE", "ATONEMENT", "THE FAVOURITE", "MRS BROWN"] }
   ],
   [
-    { name: "British film studios", color: "yellow",
+    { name: "British film studios", color: "yellow", lvl: "M",
       words: ["PINEWOOD", "ELSTREE", "LEAVESDEN", "SHEPPERTON"] },
-    { name: "Best Picture Oscar winners", color: "green",
+    { name: "Best Picture Oscar winners", color: "green", lvl: "M",
       words: ["CHARIOTS OF FIRE", "GANDHI", "SLUMDOG MILLIONAIRE", "THE KING'S SPEECH"] },
-    { name: "Harry Potter characters", color: "blue",
+    { name: "Harry Potter characters", color: "blue", lvl: "E",
       words: ["HERMIONE", "DUMBLEDORE", "HAGRID", "SNAPE"] },
-    { name: "British film franchises", color: "purple",
+    { name: "British film franchises", color: "purple", lvl: "E",
       words: ["HARRY POTTER", "JAMES BOND", "PADDINGTON", "WALLACE AND GROMIT"] }
   ],
   [
-    { name: "Films named after a person", color: "yellow",
+    { name: "Films named after a person", color: "yellow", lvl: "M",
       words: ["GANDHI", "ALFIE", "MRS BROWN", "ELIZABETH"] },
-    { name: "Music biopics", color: "green",
+    { name: "Music biopics", color: "green", lvl: "M",
       words: ["CONTROL", "BOHEMIAN RHAPSODY", "ROCKETMAN", "BACKBEAT"] },
-    { name: "Films with a time in the title", color: "blue",
+    { name: "Films with a time in the title", color: "blue", lvl: "H",
       words: ["THE LONG GOOD FRIDAY", "ONE DAY", "MIDNIGHT EXPRESS", "SUNDAY BLOODY SUNDAY"] },
-    { name: "Danny Boyle films", color: "purple",
+    { name: "Danny Boyle films", color: "purple", lvl: "H",
       words: ["SUNSHINE", "127 HOURS", "YESTERDAY", "STEVE JOBS"] }
   ],
   [
-    { name: "Slang for food", color: "yellow",
+    { name: "Slang for food", color: "yellow", lvl: "E",
       words: ["GRUB", "NOSH", "SCRAN", "VITTLES"] },
-    { name: "Slang for home", color: "green",
+    { name: "Slang for home", color: "green", lvl: "E",
       words: ["GAFF", "PAD", "DIGS", "CRASH PAD"] },
-    { name: "Slang for cold weather", color: "blue",
+    { name: "Slang for cold weather", color: "blue", lvl: "E",
       words: ["BALTIC", "PARKY", "NIPPY", "BRASS MONKEYS"] },
-    { name: "Slang for steal", color: "purple",
+    { name: "Slang for steal", color: "purple", lvl: "M",
       words: ["NICK", "PINCH", "SWIPE", "HALF-INCH"] }
   ],
   [
-    { name: "Slang for a look", color: "yellow",
+    { name: "Slang for a look", color: "yellow", lvl: "M",
       words: ["GANDER", "BUTCHER'S", "DEKKO", "SHUFTI"] },
-    { name: "Slang for children", color: "green",
+    { name: "Slang for children", color: "green", lvl: "E",
       words: ["NIPPERS", "SPROGS", "RUGRATS", "ANKLE BITERS"] },
-    { name: "Slang for a party", color: "blue",
+    { name: "Slang for a party", color: "blue", lvl: "E",
       words: ["BASH", "KNEES-UP", "DO", "SHINDIG"] },
-    { name: "Slang for leaving quickly", color: "purple",
+    { name: "Slang for leaving quickly", color: "purple", lvl: "E",
       words: ["SCARPER", "SKEDADDLE", "DO A RUNNER", "LEG IT"] }
   ],
   [
-    { name: "Slang for a car", color: "yellow",
+    { name: "Slang for a car", color: "yellow", lvl: "E",
       words: ["MOTOR", "BANGER", "WHEELS", "JALOPY"] },
-    { name: "Slang for work", color: "green",
+    { name: "Slang for work", color: "green", lvl: "E",
       words: ["GRAFT", "GIG", "DAY JOB", "NINE TO FIVE"] },
-    { name: "Slang for sleep", color: "blue",
+    { name: "Slang for sleep", color: "blue", lvl: "E",
       words: ["KIP", "SHUT-EYE", "FORTY WINKS", "DOSS"] },
-    { name: "Slang for studying", color: "purple",
+    { name: "Slang for studying", color: "purple", lvl: "E",
       words: ["SWOT", "CRAM", "MUG UP", "HIT THE BOOKS"] }
   ],
   [
-    { name: "Native British carnivores", color: "yellow",
+    { name: "Native British carnivores", color: "yellow", lvl: "M",
       words: ["WILDCAT", "PINE MARTEN", "STOAT", "WEASEL"] },
-    { name: "Native British rodents", color: "green",
+    { name: "Native British rodents", color: "green", lvl: "M",
       words: ["DORMOUSE", "WATER VOLE", "HARVEST MOUSE", "RED SQUIRREL"] },
-    { name: "British bats", color: "blue",
+    { name: "British bats", color: "blue", lvl: "H",
       words: ["PIPISTRELLE", "NOCTULE", "BARBASTELLE", "DAUBENTON'S"] },
-    { name: "Native freshwater fish", color: "purple",
+    { name: "Native freshwater fish", color: "purple", lvl: "M",
       words: ["BROWN TROUT", "GRAYLING", "ROACH", "PERCH"] }
   ],
   [
-    { name: "___ moth", color: "yellow",
+    { name: "___ moth", color: "yellow", lvl: "M",
       words: ["EMPEROR", "GHOST", "HAWK", "TIGER"] },
-    { name: "___ spider", color: "green",
+    { name: "___ spider", color: "green", lvl: "M",
       words: ["CRAB", "WOLF", "MONEY", "GARDEN"] },
-    { name: "British beetles", color: "blue",
+    { name: "British beetles", color: "blue", lvl: "H",
       words: ["DEVIL'S COACH HORSE", "GLOW-WORM", "DUNG BEETLE", "COCKCHAFER"] },
-    { name: "British dragonflies", color: "purple",
+    { name: "British dragonflies", color: "purple", lvl: "H",
       words: ["BROAD-BODIED CHASER", "BANDED DEMOISELLE", "EMPEROR DRAGONFLY", "SOUTHERN HAWKER"] }
   ],
   [
-    { name: "Names that contain another animal", color: "yellow",
+    { name: "Names that contain another animal", color: "yellow", lvl: "M",
       words: ["HEDGEHOG", "BULLFINCH", "DOGFISH", "CATERPILLAR"] },
-    { name: "Pond life", color: "green",
+    { name: "Pond life", color: "green", lvl: "M",
       words: ["WATER BOATMAN", "POND SKATER", "DIVING BEETLE", "DRAGONFLY NYMPH"] },
-    { name: "Scottish Highland wildlife", color: "blue",
+    { name: "Scottish Highland wildlife", color: "blue", lvl: "M",
       words: ["GOLDEN EAGLE", "PTARMIGAN", "MOUNTAIN HARE", "CAPERCAILLIE"] },
-    { name: "Rockpool life", color: "purple",
+    { name: "Rockpool life", color: "purple", lvl: "E",
       words: ["HERMIT CRAB", "SEA ANEMONE", "BLENNY", "BARNACLE"] }
   ],
   [
-    { name: "Othello characters", color: "yellow",
+    { name: "Othello characters", color: "yellow", lvl: "M",
       words: ["DESDEMONA", "CASSIO", "EMILIA", "RODERIGO"] },
-    { name: "King Lear characters", color: "green",
+    { name: "King Lear characters", color: "green", lvl: "M",
       words: ["GONERIL", "REGAN", "CORDELIA", "EARL OF KENT"] },
-    { name: "The Tempest characters", color: "blue",
+    { name: "The Tempest characters", color: "blue", lvl: "M",
       words: ["ARIEL", "CALIBAN", "MIRANDA", "TRINCULO"] },
-    { name: "Twelfth Night characters", color: "purple",
+    { name: "Twelfth Night characters", color: "purple", lvl: "M",
       words: ["OLIVIA", "ORSINO", "MARIA", "SIR ANDREW"] }
   ],
   [
-    { name: "Bleak House characters", color: "yellow",
+    { name: "Bleak House characters", color: "yellow", lvl: "H",
       words: ["LADY DEDLOCK", "INSPECTOR BUCKET", "MRS JELLYBY", "HAROLD SKIMPOLE"] },
-    { name: "Little Dorrit characters", color: "green",
+    { name: "Little Dorrit characters", color: "green", lvl: "H",
       words: ["ARTHUR CLENNAM", "MR MERDLE", "FLORA FINCHING", "RIGAUD"] },
-    { name: "Our Mutual Friend characters", color: "blue",
+    { name: "Our Mutual Friend characters", color: "blue", lvl: "H",
       words: ["JOHN HARMON", "BELLA WILFER", "SILAS WEGG", "JENNY WREN"] },
-    { name: "Hard Times characters", color: "purple",
+    { name: "Hard Times characters", color: "purple", lvl: "H",
       words: ["JOSIAH BOUNDERBY", "STEPHEN BLACKPOOL", "SISSY JUPE", "LOUISA"] }
   ],
   [
-    { name: "Dickens children", color: "yellow",
+    { name: "Dickens children", color: "yellow", lvl: "H",
       words: ["PAUL DOMBEY", "CHARLEY BATES", "LITTLE EM'LY", "TOMMY TRADDLES"] },
-    { name: "Shakespeare kings", color: "green",
+    { name: "Shakespeare kings", color: "green", lvl: "H",
       words: ["BOLINGBROKE", "CLAUDIUS", "LEONTES", "POLIXENES"] },
-    { name: "Dickens servants", color: "blue",
+    { name: "Dickens servants", color: "blue", lvl: "H",
       words: ["PEGGOTTY", "MARK TAPLEY", "SLOPPY", "THE FAT BOY"] },
-    { name: "Shakespeare spirits and fairies", color: "purple",
+    { name: "Shakespeare spirits and fairies", color: "purple", lvl: "H",
       words: ["HECATE", "PEASEBLOSSOM", "QUEEN MAB", "HERNE THE HUNTER"] }
   ],
   [
-    { name: "Hobbits", color: "yellow",
+    { name: "Hobbits", color: "yellow", lvl: "E",
       words: ["FRODO", "SAMWISE GAMGEE", "PIPPIN", "MERRY"] },
-    { name: "Elves of Middle-earth", color: "green",
+    { name: "Elves of Middle-earth", color: "green", lvl: "E",
       words: ["LEGOLAS", "GALADRIEL", "ELROND", "ARWEN"] },
-    { name: "Lord of the Rings villains", color: "blue",
+    { name: "Lord of the Rings villains", color: "blue", lvl: "M",
       words: ["SAURON", "SARUMAN", "GRIMA WORMTONGUE", "WITCH-KING OF ANGMAR"] },
-    { name: "Men of Gondor and Rohan", color: "purple",
+    { name: "Men of Gondor and Rohan", color: "purple", lvl: "M",
       words: ["BOROMIR", "FARAMIR", "EOWYN", "KING THEODEN"] }
   ],
   [
-    { name: "The Weasley family", color: "yellow",
+    { name: "The Weasley family", color: "yellow", lvl: "E",
       words: ["RON", "GINNY", "PERCY", "MOLLY"] },
-    { name: "Hogwarts teachers", color: "green",
+    { name: "Hogwarts teachers", color: "green", lvl: "E",
       words: ["MCGONAGALL", "FLITWICK", "SPROUT", "GILDEROY LOCKHART"] },
-    { name: "Death Eaters", color: "blue",
+    { name: "Death Eaters", color: "blue", lvl: "M",
       words: ["BELLATRIX", "LUCIUS MALFOY", "FENRIR GREYBACK", "WORMTAIL"] },
-    { name: "Harry Potter creatures", color: "purple",
+    { name: "Harry Potter creatures", color: "purple", lvl: "E",
       words: ["DOBBY", "BUCKBEAK", "HEDWIG", "FAWKES"] }
   ],
   [
-    { name: "Prime ministers since 2000", color: "yellow",
+    { name: "Prime ministers since 2000", color: "yellow", lvl: "E",
       words: ["DAVID CAMERON", "THERESA MAY", "LIZ TRUSS", "KEIR STARMER"] },
-    { name: "Chancellors since 2000", color: "green",
+    { name: "Chancellors since 2000", color: "green", lvl: "M",
       words: ["GEORGE OSBORNE", "ALISTAIR DARLING", "PHILIP HAMMOND", "KWASI KWARTENG"] },
-    { name: "Liberal Democrat leaders", color: "blue",
+    { name: "Liberal Democrat leaders", color: "blue", lvl: "M",
       words: ["CHARLES KENNEDY", "MENZIES CAMPBELL", "NICK CLEGG", "JO SWINSON"] },
-    { name: "First Ministers of Scotland", color: "purple",
+    { name: "First Ministers of Scotland", color: "purple", lvl: "M",
       words: ["JACK MCCONNELL", "ALEX SALMOND", "NICOLA STURGEON", "HUMZA YOUSAF"] }
   ],
   [
-    { name: "Conservative leaders in opposition", color: "yellow",
+    { name: "Conservative leaders in opposition", color: "yellow", lvl: "M",
       words: ["WILLIAM HAGUE", "IAIN DUNCAN SMITH", "MICHAEL HOWARD", "KEMI BADENOCH"] },
-    { name: "Home Secretaries since 2000", color: "green",
+    { name: "Home Secretaries since 2000", color: "green", lvl: "M",
       words: ["DAVID BLUNKETT", "JACQUI SMITH", "AMBER RUDD", "PRITI PATEL"] },
-    { name: "Foreign Secretaries since 2000", color: "blue",
+    { name: "Foreign Secretaries since 2000", color: "blue", lvl: "M",
       words: ["ROBIN COOK", "MARGARET BECKETT", "DAVID MILIBAND", "DOMINIC RAAB"] },
-    { name: "Speakers of the Commons", color: "purple",
+    { name: "Speakers of the Commons", color: "purple", lvl: "M",
       words: ["BETTY BOOTHROYD", "MICHAEL MARTIN", "JOHN BERCOW", "LINDSAY HOYLE"] }
   ],
   [
-    { name: "Metro mayors", color: "yellow",
+    { name: "Metro mayors", color: "yellow", lvl: "H",
       words: ["ANDY STREET", "STEVE ROTHERAM", "BEN HOUCHEN", "TRACY BRABIN"] },
-    { name: "First Ministers of Wales", color: "green",
+    { name: "First Ministers of Wales", color: "green", lvl: "H",
       words: ["RHODRI MORGAN", "CARWYN JONES", "MARK DRAKEFORD", "VAUGHAN GETHING"] },
-    { name: "First Ministers of Northern Ireland", color: "blue",
+    { name: "First Ministers of Northern Ireland", color: "blue", lvl: "H",
       words: ["DAVID TRIMBLE", "IAN PAISLEY", "PETER ROBINSON", "ARLENE FOSTER"] },
-    { name: "Green Party leaders", color: "purple",
+    { name: "Green Party leaders", color: "purple", lvl: "H",
       words: ["CAROLINE LUCAS", "NATALIE BENNETT", "SIAN BERRY", "CARLA DENYER"] }
   ],
   [
-    { name: "Only Fools and Horses characters", color: "yellow",
+    { name: "Only Fools and Horses characters", color: "yellow", lvl: "E",
       words: ["DEL BOY", "RODNEY", "TRIGGER", "BOYCIE"] },
-    { name: "Blackadder characters", color: "green",
+    { name: "Blackadder characters", color: "green", lvl: "E",
       words: ["BALDRICK", "QUEENIE", "MELCHETT", "CAPTAIN DARLING"] },
-    { name: "Fawlty Towers characters", color: "blue",
+    { name: "Fawlty Towers characters", color: "blue", lvl: "E",
       words: ["BASIL", "SYBIL", "MANUEL", "POLLY"] },
-    { name: "The Office characters", color: "purple",
+    { name: "The Office characters", color: "purple", lvl: "M",
       words: ["DAVID BRENT", "GARETH KEENAN", "TIM CANTERBURY", "DAWN TINSLEY"] }
   ],
   [
-    { name: "Nature presenters", color: "yellow",
+    { name: "Nature presenters", color: "yellow", lvl: "E",
       words: ["ATTENBOROUGH", "PACKHAM", "HUMBLE", "BACKSHALL"] },
-    { name: "Quiz show hosts", color: "green",
+    { name: "Quiz show hosts", color: "green", lvl: "M",
       words: ["WALSH", "ROBINSON", "GASCOIGNE", "PAXMAN"] },
-    { name: "Chat show hosts", color: "blue",
+    { name: "Chat show hosts", color: "blue", lvl: "E",
       words: ["NORTON", "PARKINSON", "ROSS", "O'GRADY"] },
-    { name: "Blue Peter presenters", color: "purple",
+    { name: "Blue Peter presenters", color: "purple", lvl: "M",
       words: ["SINGLETON", "NOAKES", "PURVES", "HUQ"] }
   ],
   [
-    { name: "Doctor Who companions", color: "yellow",
+    { name: "Doctor Who companions", color: "yellow", lvl: "M",
       words: ["ROSE TYLER", "DONNA NOBLE", "AMY POND", "CLARA OSWALD"] },
-    { name: "Coronation Street characters", color: "green",
+    { name: "Coronation Street characters", color: "green", lvl: "M",
       words: ["KEN BARLOW", "RITA", "HILDA OGDEN", "ROY CROPPER"] },
-    { name: "EastEnders characters", color: "blue",
+    { name: "EastEnders characters", color: "blue", lvl: "E",
       words: ["DOT COTTON", "PHIL MITCHELL", "PEGGY", "IAN BEALE"] },
-    { name: "Newsreaders", color: "purple",
+    { name: "Newsreaders", color: "purple", lvl: "M",
       words: ["MCDONALD", "RIPPON", "BRUCE", "SNOW"] }
   ],
   [
-    { name: "British sitcoms", color: "yellow",
+    { name: "British sitcoms", color: "yellow", lvl: "E",
       words: ["PEEP SHOW", "THE IT CROWD", "GAVIN AND STACEY", "RED DWARF"] },
-    { name: "British crime dramas", color: "green",
+    { name: "British crime dramas", color: "green", lvl: "E",
       words: ["LINE OF DUTY", "BROADCHURCH", "HAPPY VALLEY", "LUTHER"] },
-    { name: "British period dramas", color: "blue",
+    { name: "British period dramas", color: "blue", lvl: "E",
       words: ["DOWNTON ABBEY", "PEAKY BLINDERS", "POLDARK", "CALL THE MIDWIFE"] },
-    { name: "Panel shows", color: "purple",
+    { name: "Panel shows", color: "purple", lvl: "E",
       words: ["HAVE I GOT NEWS FOR YOU", "QI", "WOULD I LIE TO YOU", "MOCK THE WEEK"] }
   ],
   [
-    { name: "2000s indie bands", color: "yellow",
+    { name: "2000s indie bands", color: "yellow", lvl: "E",
       words: ["ARCTIC MONKEYS", "KAISER CHIEFS", "FRANZ FERDINAND", "THE LIBERTINES"] },
-    { name: "Pop bands since 2000", color: "green",
+    { name: "Pop bands since 2000", color: "green", lvl: "M",
       words: ["BUSTED", "MCFLY", "THE SATURDAYS", "THE WANTED"] },
-    { name: "Female singers since 2000", color: "blue",
+    { name: "Female singers since 2000", color: "blue", lvl: "M",
       words: ["LILY ALLEN", "DUFFY", "PALOMA FAITH", "ELLIE GOULDING"] },
-    { name: "Male singers since 2000", color: "purple",
+    { name: "Male singers since 2000", color: "purple", lvl: "M",
       words: ["JAMES BLUNT", "LEWIS CAPALDI", "GEORGE EZRA", "OLLY MURS"] }
   ],
   [
-    { name: "UK rappers", color: "yellow",
+    { name: "UK rappers", color: "yellow", lvl: "M",
       words: ["CENTRAL CEE", "LITTLE SIMZ", "AJ TRACEY", "KANO"] },
-    { name: "Big-selling 2000s rock bands", color: "green",
+    { name: "Big-selling 2000s rock bands", color: "green", lvl: "E",
       words: ["COLDPLAY", "MUSE", "KEANE", "SNOW PATROL"] },
-    { name: "Mercury Prize-winning bands", color: "blue",
+    { name: "Mercury Prize-winning bands", color: "blue", lvl: "H",
       words: ["ALT-J", "THE XX", "WOLF ALICE", "YOUNG FATHERS"] },
-    { name: "X Factor winning singers", color: "purple",
+    { name: "X Factor winning singers", color: "purple", lvl: "M",
       words: ["LEONA LEWIS", "ALEXANDRA BURKE", "SHAYNE WARD", "MATT CARDLE"] }
   ],
   [
-    { name: "Sound like letters", color: "yellow",
+    { name: "Sound like letters", color: "yellow", lvl: "M",
       words: ["QUEUE", "EWE", "WHY", "SEA"] },
-    { name: "Sound like numbers", color: "green",
+    { name: "Sound like numbers", color: "green", lvl: "M",
       words: ["WON", "TOO", "FORE", "SICKS"] },
-    { name: "Hide an animal", color: "blue",
+    { name: "Hide an animal", color: "blue", lvl: "H",
       words: ["SCATTER", "MADE ERRORS", "PIGMENT", "COWARDICE"] },
-    { name: "Begin with a vehicle", color: "purple",
+    { name: "Begin with a vehicle", color: "purple", lvl: "H",
       words: ["CARDIGAN", "BUSINESS", "VANILLA", "CABARET"] }
   ],
   [
-    { name: "Sound like body parts", color: "yellow",
+    { name: "Sound like body parts", color: "yellow", lvl: "M",
       words: ["KNOWS", "HARE", "HEAL", "AYE"] },
-    { name: "Sound like British places", color: "green",
+    { name: "Sound like British places", color: "green", lvl: "H",
       words: ["WAILS", "CUE", "WOOSTER", "LESTER"] },
-    { name: "Hide a British river", color: "blue",
+    { name: "Hide a British river", color: "blue", lvl: "H",
       words: ["CAMERA", "MUSKET", "STAYING", "INDEED"] },
-    { name: "End with a tree", color: "purple",
+    { name: "End with a tree", color: "purple", lvl: "H",
       words: ["SMASH", "OVERWHELM", "CLOAK", "PORCUPINE"] }
   ],
   [
-    { name: "Sound like British birds", color: "yellow",
+    { name: "Sound like British birds", color: "yellow", lvl: "H",
       words: ["TURN", "NOT", "ROUGH", "ORC"] },
-    { name: "Hide a colour", color: "green",
+    { name: "Hide a colour", color: "green", lvl: "H",
       words: ["HATRED", "STANDARD", "MARIGOLD", "STEAL"] },
-    { name: "Begin with a weapon", color: "blue",
+    { name: "Begin with a weapon", color: "blue", lvl: "H",
       words: ["BOWLER", "PIKELET", "MACERATE", "SPEARMINT"] },
-    { name: "End with a fish", color: "purple",
+    { name: "End with a fish", color: "purple", lvl: "H",
       words: ["STARLING", "SHAKE", "WHEEL", "ARRAY"] }
   ],
   [
-    { name: "Classic family board games", color: "yellow",
+    { name: "Classic family board games", color: "yellow", lvl: "E",
       words: ["LUDO", "SNAKES AND LADDERS", "DRAUGHTS", "BACKGAMMON"] },
-    { name: "Chess pieces", color: "green",
+    { name: "Chess pieces", color: "green", lvl: "E",
       words: ["CASTLE", "BISHOP", "KNIGHT", "PAWN"] },
-    { name: "Things in a Scrabble box", color: "blue",
+    { name: "Things in a Scrabble box", color: "blue", lvl: "M",
       words: ["RACK", "TILE BAG", "BLANK", "TRIPLE WORD SCORE"] },
-    { name: "Party board games", color: "purple",
+    { name: "Party board games", color: "purple", lvl: "E",
       words: ["ARTICULATE", "PICTIONARY", "TRIVIAL PURSUIT", "BALDERDASH"] }
   ],
   [
-    { name: "Children's board games", color: "yellow",
+    { name: "Children's board games", color: "yellow", lvl: "E",
       words: ["BUCKAROO", "KERPLUNK", "MOUSE TRAP", "GUESS WHO"] },
-    { name: "Old pub games", color: "green",
+    { name: "Old pub games", color: "green", lvl: "M",
       words: ["DOMINOES", "CRIBBAGE", "SHOVE HA'PENNY", "NINE MEN'S MORRIS"] },
-    { name: "Chess terms", color: "blue",
+    { name: "Chess terms", color: "blue", lvl: "E",
       words: ["CHECKMATE", "CASTLING", "EN PASSANT", "STALEMATE"] },
-    { name: "Spaces on a UK Monopoly board", color: "purple",
+    { name: "Spaces on a UK Monopoly board", color: "purple", lvl: "E",
       words: ["FREE PARKING", "GO TO JAIL", "COMMUNITY CHEST", "SUPER TAX"] }
   ],
   [
-    { name: "Native British trees", color: "yellow",
+    { name: "Native British trees", color: "yellow", lvl: "E",
       words: ["OAK", "ROWAN", "HORNBEAM", "SILVER BIRCH"] },
-    { name: "Woodland wild flowers", color: "green",
+    { name: "Woodland wild flowers", color: "green", lvl: "E",
       words: ["BLUEBELL", "WOOD ANEMONE", "WILD GARLIC", "FOXGLOVE"] },
-    { name: "UK national emblems", color: "blue",
+    { name: "UK national emblems", color: "blue", lvl: "E",
       words: ["ROSE", "THISTLE", "LEEK", "SHAMROCK"] },
-    { name: "Climbing plants", color: "purple",
+    { name: "Climbing plants", color: "purple", lvl: "E",
       words: ["IVY", "CLEMATIS", "WISTERIA", "HONEYSUCKLE"] }
   ],
   [
-    { name: "Trees with edible fruit or nuts", color: "yellow",
+    { name: "Trees with edible fruit or nuts", color: "yellow", lvl: "M",
       words: ["HAZEL", "SWEET CHESTNUT", "WILD CHERRY", "CRAB APPLE"] },
-    { name: "Evergreen trees", color: "green",
+    { name: "Evergreen trees", color: "green", lvl: "M",
       words: ["YEW", "HOLLY", "SCOTS PINE", "MONKEY PUZZLE"] },
-    { name: "Riverside trees", color: "blue",
+    { name: "Riverside trees", color: "blue", lvl: "M",
       words: ["WILLOW", "ALDER", "BLACK POPLAR", "ASPEN"] },
-    { name: "Meadow flowers", color: "purple",
+    { name: "Meadow flowers", color: "purple", lvl: "M",
       words: ["BUTTERCUP", "OXEYE DAISY", "COWSLIP", "RED CLOVER"] }
   ],
   [
-    { name: "Crime writers", color: "yellow",
+    { name: "Crime writers", color: "yellow", lvl: "E",
       words: ["AGATHA CHRISTIE", "P D JAMES", "IAN RANKIN", "RUTH RENDELL"] },
-    { name: "Children's authors", color: "green",
+    { name: "Children's authors", color: "green", lvl: "E",
       words: ["ENID BLYTON", "JACQUELINE WILSON", "MICHAEL MORPURGO", "JULIA DONALDSON"] },
-    { name: "Victorian novelists", color: "blue",
+    { name: "Victorian novelists", color: "blue", lvl: "M",
       words: ["THOMAS HARDY", "GEORGE ELIOT", "ANTHONY TROLLOPE", "ELIZABETH GASKELL"] },
-    { name: "Science fiction writers", color: "purple",
+    { name: "Science fiction writers", color: "purple", lvl: "M",
       words: ["ARTHUR C CLARKE", "JOHN WYNDHAM", "DOUGLAS ADAMS", "IAIN M BANKS"] }
   ],
   [
-    { name: "Booker Prize winners", color: "yellow",
+    { name: "Booker Prize winners", color: "yellow", lvl: "M",
       words: ["SALMAN RUSHDIE", "IAN MCEWAN", "HILARY MANTEL", "KAZUO ISHIGURO"] },
-    { name: "Romantic poets", color: "green",
+    { name: "Romantic poets", color: "green", lvl: "E",
       words: ["KEATS", "SHELLEY", "COLERIDGE", "BLAKE"] },
-    { name: "Spy novelists", color: "blue",
+    { name: "Spy novelists", color: "blue", lvl: "E",
       words: ["JOHN LE CARRE", "IAN FLEMING", "LEN DEIGHTON", "FREDERICK FORSYTH"] },
-    { name: "Novelists of the 1920s and 30s", color: "purple",
+    { name: "Novelists of the 1920s and 30s", color: "purple", lvl: "M",
       words: ["VIRGINIA WOOLF", "E M FORSTER", "EVELYN WAUGH", "D H LAWRENCE"] }
   ],
   [
-    { name: "Edible wild fungi", color: "yellow",
+    { name: "Edible wild fungi", color: "yellow", lvl: "M",
       words: ["CHANTERELLE", "PENNY BUN", "CHICKEN OF THE WOODS", "GIANT PUFFBALL"] },
-    { name: "Deadly fungi", color: "green",
+    { name: "Deadly fungi", color: "green", lvl: "M",
       words: ["DEATH CAP", "DESTROYING ANGEL", "FLY AGARIC", "FUNERAL BELL"] },
-    { name: "Strange-looking fungi", color: "blue",
+    { name: "Strange-looking fungi", color: "blue", lvl: "H",
       words: ["DEAD MAN'S FINGERS", "KING ALFRED'S CAKES", "STINKHORN", "EARTHSTAR"] },
-    { name: "Parts of a mushroom", color: "purple",
+    { name: "Parts of a mushroom", color: "purple", lvl: "H",
       words: ["GILLS", "STIPE", "VOLVA", "MYCELIUM"] }
   ],
   [
-    { name: "British fizzy drinks", color: "yellow",
+    { name: "British fizzy drinks", color: "yellow", lvl: "E",
       words: ["IRN-BRU", "TANGO", "VIMTO", "LUCOZADE"] },
-    { name: "Squash and cordial brands", color: "green",
+    { name: "Squash and cordial brands", color: "green", lvl: "E",
       words: ["RIBENA", "ROBINSONS", "BELVOIR", "BOTTLEGREEN"] },
-    { name: "Old-fashioned pop", color: "blue",
+    { name: "Old-fashioned pop", color: "blue", lvl: "E",
       words: ["DANDELION AND BURDOCK", "CREAM SODA", "SARSAPARILLA", "CHERRYADE"] },
-    { name: "Mixers", color: "purple",
+    { name: "Mixers", color: "purple", lvl: "E",
       words: ["TONIC", "BITTER LEMON", "GINGER ALE", "SODA WATER"] }
   ],
   [
-    { name: "Cider brands", color: "yellow",
+    { name: "Cider brands", color: "yellow", lvl: "E",
       words: ["STRONGBOW", "THATCHERS", "BULMERS", "WESTONS"] },
-    { name: "Pub mixes", color: "green",
+    { name: "Pub mixes", color: "green", lvl: "E",
       words: ["SNAKEBITE", "SHANDY", "LAGER TOP", "PORT AND LEMON"] },
-    { name: "British liqueurs and spirits", color: "blue",
+    { name: "British liqueurs and spirits", color: "blue", lvl: "M",
       words: ["DRAMBUIE", "PIMM'S", "STONE'S GINGER WINE", "LAMB'S NAVY RUM"] },
-    { name: "Country drinks", color: "purple",
+    { name: "Country drinks", color: "purple", lvl: "M",
       words: ["PERRY", "SCRUMPY", "SLOE GIN", "ELDERBERRY WINE"] }
   ],
   [
-    { name: "___ sauce (with a roast)", color: "yellow",
+    { name: "___ sauce (with a roast)", color: "yellow", lvl: "E",
       words: ["BREAD", "MINT", "PARSLEY", "CUMBERLAND"] },
-    { name: "Pickles and chutneys", color: "green",
+    { name: "Pickles and chutneys", color: "green", lvl: "E",
       words: ["PICCALILLI", "BRANSTON", "PICKLED WALNUTS", "MANGO CHUTNEY"] },
-    { name: "Chip shop condiments", color: "blue",
+    { name: "Chip shop condiments", color: "blue", lvl: "E",
       words: ["MALT VINEGAR", "SALAD CREAM", "KETCHUP", "CURRY SAUCE"] },
-    { name: "Sauce and condiment brands", color: "purple",
+    { name: "Sauce and condiment brands", color: "purple", lvl: "M",
       words: ["LEA AND PERRINS", "SHARWOOD'S", "DADDIES", "PATAK'S"] }
   ],
   [
-    { name: "Everyday biscuits", color: "yellow",
+    { name: "Everyday biscuits", color: "yellow", lvl: "E",
       words: ["JAMMIE DODGER", "RICH TEA", "PINK WAFER", "FIG ROLL"] },
-    { name: "Chocolate biscuit bars", color: "green",
+    { name: "Chocolate biscuit bars", color: "green", lvl: "E",
       words: ["PENGUIN", "CLUB", "BLUE RIBAND", "TUNNOCK'S TEACAKE"] },
-    { name: "Regional biscuits", color: "blue",
+    { name: "Regional biscuits", color: "blue", lvl: "H",
       words: ["SHREWSBURY", "ABERNETHY", "CORNISH FAIRING", "GRASMERE GINGERBREAD"] },
-    { name: "Biscuits for cheese", color: "purple",
+    { name: "Biscuits for cheese", color: "purple", lvl: "M",
       words: ["CREAM CRACKER", "OATCAKE", "WATER BISCUIT", "BATH OLIVER"] }
   ],
   [
-    { name: "Pick 'n' mix", color: "yellow",
+    { name: "Pick 'n' mix", color: "yellow", lvl: "E",
       words: ["FOAM SHRIMPS", "WHITE MICE", "JELLY BABIES", "FIZZY COLA BOTTLES"] },
-    { name: "Boiled sweets", color: "green",
+    { name: "Boiled sweets", color: "green", lvl: "E",
       words: ["SHERBET LEMON", "BARLEY SUGAR", "ACID DROP", "KOLA KUBE"] },
-    { name: "Chewy sweets", color: "blue",
+    { name: "Chewy sweets", color: "blue", lvl: "E",
       words: ["BLACK JACK", "OPAL FRUITS", "CHEWITS", "WHAM BAR"] },
-    { name: "Christmas chocolate tins and boxes", color: "purple",
+    { name: "Christmas chocolate tins and boxes", color: "purple", lvl: "E",
       words: ["QUALITY STREET", "ROSES", "MILK TRAY", "HEROES"] }
   ],
   [
-    { name: "Footballers", color: "yellow",
+    { name: "Footballers", color: "yellow", lvl: "E",
       words: ["BECKHAM", "GERRARD", "ROONEY", "KANE"] },
-    { name: "Tennis players", color: "green",
+    { name: "Tennis players", color: "green", lvl: "E",
       words: ["MURRAY", "RADUCANU", "WADE", "HENMAN"] },
-    { name: "Formula One drivers", color: "blue",
+    { name: "Formula One drivers", color: "blue", lvl: "E",
       words: ["HAMILTON", "BUTTON", "MANSELL", "STEWART"] },
-    { name: "Athletes", color: "purple",
+    { name: "Athletes", color: "purple", lvl: "E",
       words: ["FARAH", "ENNIS-HILL", "COE", "RADCLIFFE"] }
   ],
   [
-    { name: "Cyclists", color: "yellow",
+    { name: "Cyclists", color: "yellow", lvl: "M",
       words: ["WIGGINS", "HOY", "KENNY", "CAVENDISH"] },
-    { name: "Boxers", color: "green",
+    { name: "Boxers", color: "green", lvl: "M",
       words: ["JOSHUA", "FURY", "BRUNO", "CALZAGHE"] },
-    { name: "Snooker players", color: "blue",
+    { name: "Snooker players", color: "blue", lvl: "M",
       words: ["O'SULLIVAN", "HENDRY", "DAVIS", "HIGGINS"] },
-    { name: "Golfers", color: "purple",
+    { name: "Golfers", color: "purple", lvl: "M",
       words: ["FALDO", "MCILROY", "LYLE", "JACKLIN"] }
   ],
   [
-    { name: "Government departments", color: "yellow",
+    { name: "Government departments", color: "yellow", lvl: "M",
       words: ["DWP", "DEFRA", "FCDO", "DHSC"] },
-    { name: "Former government departments", color: "green",
+    { name: "Former government departments", color: "green", lvl: "H",
       words: ["MAFF", "DTI", "DFID", "BEIS"] },
-    { name: "Government agencies", color: "blue",
+    { name: "Government agencies", color: "blue", lvl: "E",
       words: ["DVLA", "MET OFFICE", "COMPANIES HOUSE", "ROYAL MINT"] },
-    { name: "Watchdogs and regulators", color: "purple",
+    { name: "Watchdogs and regulators", color: "purple", lvl: "M",
       words: ["OFCOM", "FCA", "CQC", "CAA"] }
   ]
 ];
 
 let puzzleDeck = [];
+let puzzleDeckDiff = null;
+
+function puzzleDifficulty(i){
+  if(DEVIOUS.includes(i)) return 'hard';
+  const v = PUZZLES[i].reduce((s, g) => s + 'EMH'.indexOf(g.lvl), 0) / 4;
+  return v < 0.75 ? 'easy' : v < 1.5 ? 'medium' : 'hard';
+}
 
 function pickPuzzleIndex(){
-  if(puzzleDeck.length === 0){
-    PUZZLES.forEach((_, i) => puzzleDeck.push(i));
+  if(puzzleDeck.length === 0 || puzzleDeckDiff !== difficulty){
+    puzzleDeck = [];
+    PUZZLES.forEach((_, i) => { if(puzzleDifficulty(i) === difficulty) puzzleDeck.push(i); });
+    if(puzzleDeck.length === 0) PUZZLES.forEach((_, i) => puzzleDeck.push(i));
     shuffleArray(puzzleDeck);
+    puzzleDeckDiff = difficulty;
   }
   return puzzleDeck.pop();
 }
@@ -1809,7 +1835,7 @@ PUZZLES.forEach((pz, i) => {
   pz.forEach(c => {
     const entry = {
       name: c.name, color: c.color, words: c.words, puzzle: i,
-      domain: domainOf(c.name), tokens: nameTokens(c.name)
+      domain: domainOf(c.name), tokens: nameTokens(c.name), lvl: c.lvl
     };
     POOL.push(entry);
     c.words.forEach(w => {
@@ -1819,20 +1845,24 @@ PUZZLES.forEach((pz, i) => {
   });
 });
 
-function buildMixedBoard(level){
-  const colours = ['yellow', 'green', 'blue', 'purple'];
-  for(let attempt = 0; attempt < 800; attempt++){
-    const chosen = colours.map((col, k) => {
-      const cands = POOL.filter(c => c.color === col);
-      return cands[Math.floor(Math.random() * cands.length)];
-    });
+const COLOUR_ORDER = ['yellow', 'green', 'blue', 'purple'];
+const LVL_CODE = { easy: 'E', medium: 'M', hard: 'H' };
+
+function buildMixedBoard(level, diff){
+  const code = LVL_CODE[diff];
+  const source = code ? POOL.filter(c => c.lvl === code) : POOL;
+  for(let attempt = 0; attempt < 1500; attempt++){
+    const chosen = [];
+    while(chosen.length < 4){
+      chosen.push(source[Math.floor(Math.random() * source.length)]);
+    }
     if(new Set(chosen.map(c => c.puzzle)).size < 4) continue;
     const dc = {};
     chosen.forEach(c => { dc[c.domain] = (dc[c.domain] || 0) + 1; });
     const cap = level >= 1 ? 2 : 1;
     if(Object.entries(dc).some(([d, n]) => d === 'wordplay' ? n > 2 : n > cap)) continue;
-    if(level === 2 && !dc.wordplay) continue;
-    if(!dc.wordplay && Math.random() < 0.7) continue;
+    if(diff === 'hard' && !dc.wordplay && Math.random() < 0.7) continue;
+    if(diff === 'easy' && dc.wordplay) continue;
     if(level >= 1 && !Object.entries(dc).some(([d, n]) => d !== 'wordplay' && n === 2) && Math.random() < 0.75) continue;
     const allWords = chosen.flatMap(c => c.words);
     if(new Set(allWords).size < 16) continue;
@@ -1852,7 +1882,11 @@ function buildMixedBoard(level){
       }
     }
     if(clash) continue;
-    return chosen.map(c => ({ name: c.name, color: c.color, words: c.words }));
+    const ordered = chosen
+      .map(c => ({ c, k: COLOUR_ORDER.indexOf(c.color) + Math.random() * 0.5 }))
+      .sort((x, y) => x.k - y.k)
+      .map(x => x.c);
+    return ordered.map((c, k) => ({ name: c.name, color: COLOUR_ORDER[k], words: c.words }));
   }
   return null;
 }
@@ -1873,15 +1907,22 @@ function pickDeviousIndex(){
   return deviousDeck.pop();
 }
 
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
+let difficulty = 'medium';
+try {
+  const d = localStorage.getItem('connexions-difficulty');
+  if(DIFFICULTIES.includes(d)) difficulty = d;
+} catch(e){}
+
 function newBoard(){
-  if(mixMode && level >= 1 && Math.random() < (level === 2 ? 0.7 : 0.45)){
+  if(mixMode && difficulty === 'hard' && Math.random() < 0.35){
     puzzleIndex = pickDeviousIndex();
     currentBoard = PUZZLES[puzzleIndex];
     boardLabel = 'Devious board';
     return;
   }
   if(mixMode){
-    const b = buildMixedBoard(level);
+    const b = buildMixedBoard(level, difficulty);
     if(b){
       currentBoard = b;
       boardLabel = 'Mixed board';
@@ -2184,7 +2225,7 @@ function endGame(won){
 document.getElementById('submit-btn').addEventListener('click', submitGuess);
 document.getElementById('play-btn').addEventListener('click', () => {
   document.body.classList.remove('start');
-  document.getElementById('mode-right').appendChild(document.getElementById('theme-toggle'));
+  document.getElementById('mode-tools').appendChild(document.getElementById('theme-toggle'));
   window.scrollTo(0, 0);
   fitTiles();
 });
@@ -2205,6 +2246,20 @@ document.getElementById('play-again-btn').addEventListener('click', () => {
   newBoard();
   init();
 });
+(function(){
+  const sel = document.getElementById('difficulty-select');
+  const txt = document.getElementById('diff-text');
+  function show(){ txt.textContent = sel.options[sel.selectedIndex].text; }
+  sel.value = difficulty;
+  show();
+  sel.addEventListener('change', () => {
+    difficulty = DIFFICULTIES.includes(sel.value) ? sel.value : 'medium';
+    show();
+    try { localStorage.setItem('connexions-difficulty', difficulty); } catch(e){}
+    newBoard();
+    init();
+  });
+})();
 document.getElementById('mix-toggle').addEventListener('change', e => {
   mixMode = e.target.checked;
   newBoard();
