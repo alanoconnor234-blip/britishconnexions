@@ -2,7 +2,16 @@
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Connexions">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F1ECE1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14181F" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADAElEQVR42u3dsU0jARCGUYxogBKgC0QFVEEMBZFTBRUguqAFOkBEEJndWc3411p6L+bmjtGH7Q2YOxxuni7gmEsrQByIA3EgDsSBOBAH4kAciAPEgTgQB+JAHIgDcSAOxIE44NfV7LiPr/fOH7+7vq9/8ffnS+vH4va5/sUPD4+dv+vt7XWfO8y9cjS/q00TmmVsmtAsY9OE5A5zcUz9mypz+mXU5/TLqM9J7jAXx2Ctq9OmyqhMmyqjMi25w1wcs9/V8szZMpZnzpaxPDO5Q08reJRFHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDg4aRyDv0WzOnPTbyJVV/DPzE2/iVT038zkDtOvHLPf2/K02T6Wp832sTwtucP028rU91aZM9VHZc5UH5U5yR2mP3P0/031Cf0+6hP6fdQnJHe46uC/8cLTCuJAHIgDcSAOzsvwTTB3uo7a7a2z3CuHO139Cckd5uJwp6s/J7nDXBzudPX7SO4wF4c7Xf0+kjv0tIJHWcSBOBAH4kAciANxgDgQB+JAHIgDcSAOxIE4EAeIg5PG4U5X3R5unaVfOdzp6pSR32H6bcWdrv6c5A7Tnznc6epPSO5wlZtgeFpBHIgDcSAOxMGZGb4J5k7X8R/Bvd46y71yuNPVn5DcYS4Od7r6c5I7zMXhTle/j+QOc3G409XvI7lDTyt4lEUciANxIA7EgTgQB4gDcSAOxIE4EAfiQByIA3GAODhpHO50bVj3Dm6dpV853OnqlJHfYfptxZ2u/pzkDtOfOdzp6k9I7nCVm2B4WkEciANxIA7EwZkZvgnmTtdRu711lnvlcKerPyG5w1wc7nT15yR3mIvDna5+H8kd5uJwp6vfR3KHnlbwKIs4EAfiQByIA3EgDhAH4kAciANxIA7EgTgQB+IAcXDSONzpqtvDrbP0K4c7XZ0y8jtMv62409Wfk9xh+jOHO139CckdrnITDE8riANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOODPD9YBtDIilQqJAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADAElEQVR42u3dsU0jARCGUYxogBKgC0QFVEEMBZFTBRUguqAFOkBEEJndWc3411p6L+bmjtGH7Q2YOxxuni7gmEsrQByIA3EgDsSBOBAH4kAciAPEgTgQB+JAHIgDcSAOxIE44NfV7LiPr/fOH7+7vq9/8ffnS+vH4va5/sUPD4+dv+vt7XWfO8y9cjS/q00TmmVsmtAsY9OE5A5zcUz9mypz+mXU5/TLqM9J7jAXx2Ctq9OmyqhMmyqjMi25w1wcs9/V8szZMpZnzpaxPDO5Q08reJRFHIgDcSAOxIE4EAeIA3EgDsSBOBAH4kAciANxgDg4aRyDv0WzOnPTbyJVV/DPzE2/iVT038zkDtOvHLPf2/K02T6Wp832sTwtucP028rU91aZM9VHZc5UH5U5yR2mP3P0/031Cf0+6hP6fdQnJHe46uC/8cLTCuJAHIgDcSAOzsvwTTB3uo7a7a2z3CuHO139Cckd5uJwp6s/J7nDXBzudPX7SO4wF4c7Xf0+kjv0tIJHWcSBOBAH4kAciANxgDgQB+JAHIgDcSAOxIE4EAeIg5PG4U5X3R5unaVfOdzp6pSR32H6bcWdrv6c5A7Tnznc6epPSO5wlZtgeFpBHIgDcSAOxMGZGb4J5k7X8R/Bvd46y71yuNPVn5DcYS4Od7r6c5I7zMXhTle/j+QOc3G409XvI7lDTyt4lEUciANxIA7EgTgQB4gDcSAOxIE4EAfiQByIA3GAODhpHO50bVj3Dm6dpV853OnqlJHfYfptxZ2u/pzkDtOfOdzp6k9I7nCVm2B4WkEciANxIA7EwZkZvgnmTtdRu711lnvlcKerPyG5w1wc7nT15yR3mIvDna5+H8kd5uJwp6vfR3KHnlbwKIs4EAfiQByIA3EgDhAH4kAciANxIA7EgTgQB+IAcXDSONzpqtvDrbP0K4c7XZ0y8jtMv62409Wfk9xh+jOHO139CckdrnITDE8riANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOODPD9YBtDIilQqJAAAAAElFTkSuQmCC">
 <title>British Connexions</title>
 <meta name="claude:search" content="A British word-grouping puzzle game. Players pick four of sixteen tiles that share a hidden link, with four mistakes allowed. Themes cover British slang, places, food, music, literature, films and wordplay, on a cream newspaper-style board with a dark mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,8 +60,16 @@
     color: var(--ink);
     display:flex;
     justify-content:center;
-    padding: 28px 14px 60px;
+    padding: max(28px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(60px, calc(env(safe-area-inset-bottom) + 24px)) max(14px, env(safe-area-inset-left));
   }
+  html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  button, .tile, input, label{ touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .tile{ -webkit-user-select:none; -webkit-touch-callout:none; overflow:hidden; }
+  .tile:not(.squeeze){ word-break: normal; overflow-wrap: normal; }
+  .tile.squeeze{ overflow-wrap:anywhere; }
+  #theme-toggle{ position:relative; }
+  #theme-toggle::before{ content:''; position:absolute; inset:-8px -6px; }
+  .mode-row label{ min-height:44px; }
   .sheet{ width:100%; max-width: 560px; }
   header{
     text-align:center;
@@ -176,7 +193,7 @@
     word-break: break-word;
     transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
   }
-  .tile:hover{ border-color: var(--ink-soft); }
+  @media (hover: hover){ .tile:hover{ border-color: var(--ink-soft); } }
   .tile.selected{
     background: var(--ink);
     color: var(--paper);
@@ -235,11 +252,13 @@
     cursor:pointer;
     transition: background 0.12s ease, color 0.12s ease;
   }
-  button:hover{ background: var(--ink); color: var(--paper); }
+  @media (hover: hover){ button:hover{ background: var(--ink); color: var(--paper); } }
   button:disabled{ opacity: 0.35; cursor:default; background:transparent; color:var(--ink); }
   button.primary{ background: var(--ink); color: var(--paper); }
-  button.primary:hover{ background: var(--brick); border-color: var(--brick); }
-  button.primary:disabled:hover{ background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  @media (hover: hover){
+    button.primary:hover{ background: var(--brick); border-color: var(--brick); }
+    button.primary:disabled:hover{ background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  }
 
   #end-panel{
     display:none;
@@ -266,12 +285,15 @@
   .tile.long{ font-size: 11.5px; }
   .tile.xlong{ font-size: 10px; letter-spacing: 0; }
   @media (max-width: 420px){
-    .tile.long{ font-size: 9.5px; }
-    .tile.xlong{ font-size: 8.5px; }
+    .tile.long{ font-size: 10.5px; }
+    .tile.xlong{ font-size: 9.5px; }
   }
   @media (max-width: 420px){
     h1{ font-size: 27px; }
-    .tile{ font-size: 10.5px; padding: 3px; }
+    .tile{ font-size: 11.5px; padding: 4px; aspect-ratio: 1 / 1; }
+    #grid{ gap: 6px; }
+    .controls{ gap: 10px; }
+    .controls button{ min-height: 44px; padding: 10px 14px; }
   }
 </style>
 </head>
@@ -1871,6 +1893,21 @@ function shuffleArray(arr){
   }
 }
 
+function fitTiles(){
+  document.querySelectorAll('#grid .tile').forEach(el => {
+    el.style.fontSize = '';
+    el.classList.remove('squeeze');
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while(size > 7.5 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)){
+      size -= 0.5;
+      el.style.fontSize = size + 'px';
+    }
+    el.classList.toggle('squeeze', el.scrollWidth > el.clientWidth + 1);
+  });
+}
+window.addEventListener('resize', () => fitTiles());
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitTiles());
+
 function renderGrid(){
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
@@ -1884,6 +1921,7 @@ function renderGrid(){
     el.addEventListener('click', () => onTileClick(tile.word));
     grid.appendChild(el);
   });
+  fitTiles();
 }
 
 function renderPips(){
