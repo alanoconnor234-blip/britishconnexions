@@ -295,15 +295,30 @@
     .controls{ gap: 10px; }
     .controls button{ min-height: 44px; padding: 10px 14px; }
   }
+  #start-panel{ display:none; }
+  body.start{ align-items:center; min-height:100vh; min-height:100dvh; }
+  body.start .sheet > *:not(header):not(#start-panel){ display:none !important; }
+  body.start header{ border-bottom:none; padding-bottom:0; margin-bottom:0; }
+  body.start .kicker{ position:fixed; top:max(14px, env(safe-area-inset-top)); right:max(14px, env(safe-area-inset-right)); margin:0; }
+  body.start h1{ font-size:48px; }
+  body.start h1::after{ width:140px; height:11px; margin-top:10px; }
+  body.start .subhead{ font-size:16px; margin-top:8px; }
+  body.start #start-panel{ display:flex; justify-content:center; margin-top:34px; }
+  #play-btn{ font-size:16px; letter-spacing:0.12em; padding:14px 52px; min-height:48px; }
+  @media (max-width: 420px){ body.start h1{ font-size:36px; } }
 </style>
 </head>
-<body>
+<body class="start">
 <div class="sheet">
   <header>
     <div class="kicker"><button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button></div>
     <h1 aria-label="British Connexions"><span class="uj-r">B</span><span class="uj-w">r</span><span class="uj-b">i</span><span class="uj-r">t</span><span class="uj-w">i</span><span class="uj-b">s</span><span class="uj-r">h</span> <span class="uj-w">C</span><span class="uj-b">o</span><span class="uj-r">n</span><span class="uj-w">n</span><span class="uj-b">e</span><span class="uj-r">x</span><span class="uj-w">i</span><span class="uj-b">o</span><span class="uj-r">n</span><span class="uj-w">s</span></h1>
     <div class="subhead">Four groups of four — all of it British</div>
   </header>
+
+  <div id="start-panel">
+    <button id="play-btn" class="primary" type="button">Play</button>
+  </div>
 
   <div class="mode-row">
     <label><input type="checkbox" id="mix-toggle" checked> Mix <span class="hint">— from different puzzles</span></label>
@@ -2050,6 +2065,11 @@ function endGame(won){
 }
 
 document.getElementById('submit-btn').addEventListener('click', submitGuess);
+document.getElementById('play-btn').addEventListener('click', () => {
+  document.body.classList.remove('start');
+  window.scrollTo(0, 0);
+  fitTiles();
+});
 document.getElementById('deselect-btn').addEventListener('click', () => {
   if(gameOver) return;
   selected = [];
