@@ -296,6 +296,8 @@
     .controls button{ min-height: 44px; padding: 10px 14px; }
   }
   #start-panel{ display:none; }
+  body.game-over .controls, body.game-over #message{ display:none !important; }
+  body.game-over #end-panel{ border-top:none; padding-top:0; }
   body:not(.start) header h1, body:not(.start) header .subhead{ display:none; }
   body:not(.start) header{ border-bottom:none; padding-bottom:0; margin-bottom:4px; }
   body.start{ align-items:center; min-height:100vh; min-height:100dvh; }
@@ -1895,6 +1897,7 @@ function init(){
   gameOver = false;
   pastGuesses = new Set();
   document.getElementById('end-panel').style.display = 'none';
+  document.body.classList.remove('game-over');
   document.getElementById('puzzle-no').textContent = boardLabel;
   setMessage('');
   renderPips();
@@ -2058,6 +2061,7 @@ function endGame(won){
   }
 
   document.getElementById('end-panel').style.display = 'block';
+  document.body.classList.add('game-over');
   const endTitle = document.getElementById('end-title');
   const endSub = document.getElementById('end-subtitle');
   endTitle.textContent = won ? 'Spot on!' : '';
