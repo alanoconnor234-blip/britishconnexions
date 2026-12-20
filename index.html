@@ -325,6 +325,16 @@
     body:not(.start) .solved-row{ min-height: 0; }
     body:not(.start) #end-panel{ margin-top: 10px; }
   }
+  .solved-row.pending{ animation:none; }
+  .solved-row.pending .cat-name{ opacity:0; transition: opacity 1.6s ease; }
+  .solved-row.pending.names-in .cat-name{ opacity:1; }
+  .solved-row.pending .ans-word, .solved-row.pending .ans-sep{ opacity:0; transition: opacity 0.25s ease; }
+  .solved-row.pending .ans-word.in, .solved-row.pending.seps-in .ans-sep,
+  .solved-row.pending.words-in .ans-word, .solved-row.pending.words-in .ans-sep{ opacity:1; }
+  .fly-tile{ position:fixed; z-index:50; margin:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    background: var(--paper-2); border:1px solid var(--rule); border-radius:6px; color: var(--ink);
+    font-family:'IBM Plex Sans', sans-serif; font-weight:600; text-transform:uppercase; letter-spacing:0.01em;
+    pointer-events:none; white-space:nowrap; overflow:visible; box-sizing:border-box; }
 </style>
 </head>
 <body class="start">
@@ -1913,6 +1923,7 @@ function init(){
   mistakes = 0;
   gameOver = false;
   pastGuesses = new Set();
+  clearLossAnim();
   document.getElementById('end-panel').style.display = 'none';
   document.body.classList.remove('game-over');
   document.getElementById('puzzle-no').textContent = boardLabel;
@@ -1971,7 +1982,7 @@ function renderPips(){
   }
 }
 
-function renderSolvedRows(){
+function renderSolvedRows(pending = []){
   const container = document.getElementById('solved-rows');
   container.innerHTML = '';
   solved.forEach(cat => {
@@ -1979,9 +1990,82 @@ function renderSolvedRows(){
     row.className = 'solved-row';
     row.style.background = `var(--${cat.color}-fill)`;
     row.style.color = `var(--${cat.color}-text)`;
-    row.innerHTML = `<div class="cat-name">${cat.name}</div><div class="cat-items">${cat.words.join(' · ')}</div>`;
+    if(pending.includes(cat)){
+      row.classList.add('pending');
+      const items = cat.words.map(w => `<span class="ans-word">${w}</span>`).join('<span class="ans-sep"> · </span>');
+      row.innerHTML = `<div class="cat-name">${cat.name}</div><div class="cat-items">${items}</div>`;
+    } else {
+      row.innerHTML = `<div class="cat-name">${cat.name}</div><div class="cat-items">${cat.words.join(' · ')}</div>`;
+    }
     container.appendChild(row);
   });
+}
+
+let lossAnimToken = 0;
+let lossClones = [];
+function clearLossAnim(){
+  lossAnimToken++;
+  lossClones.forEach(c => c.remove());
+  lossClones = [];
+}
+
+function animateLoss(tileInfo, onDone){
+  const token = lossAnimToken;
+  const rows = [...document.querySelectorAll('#solved-rows .solved-row.pending')];
+  const alive = () => token === lossAnimToken;
+  const later = (fn, ms) => setTimeout(() => { if(alive()) fn(); }, ms);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NAME_FADE = 1600;
+
+  const finish = (at) => {
+    later(() => rows.forEach(r => r.classList.add('names-in')), at);
+    later(onDone, at + NAME_FADE);
+  };
+
+  if(reduce || !document.body.animate){
+    rows.forEach(r => r.classList.add('words-in'));
+    finish(400);
+    return;
+  }
+
+  const FLIGHT = 700, STAGGER = 110, ROW_GAP = 350;
+  let t = 0;
+  rows.forEach(row => {
+    const spans = [...row.querySelectorAll('.ans-word')];
+    const rowColour = getComputedStyle(row).color;
+    spans.forEach((span, j) => {
+      later(() => {
+        const info = tileInfo[span.textContent];
+        if(!info){ span.classList.add('in'); return; }
+        const from = info.rect;
+        const to = span.getBoundingClientRect();
+        const spanStyle = getComputedStyle(span);
+        const c = document.createElement('div');
+        c.className = 'fly-tile';
+        c.textContent = span.textContent;
+        Object.assign(c.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', fontSize: info.fontSize });
+        document.body.appendChild(c);
+        lossClones.push(c);
+        const anim = c.animate([
+          { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', fontSize: info.fontSize, backgroundColor: getComputedStyle(c).backgroundColor, borderColor: getComputedStyle(c).borderColor, color: getComputedStyle(c).color },
+          { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', fontSize: spanStyle.fontSize, backgroundColor: 'rgba(0,0,0,0)', borderColor: 'rgba(0,0,0,0)', color: rowColour }
+        ], { duration: FLIGHT, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+        let landed = false;
+        const land = () => {
+          if(landed || !alive()) return;
+          landed = true;
+          span.classList.add('in');
+          if(j === spans.length - 1) row.classList.add('seps-in');
+          c.remove();
+          lossClones = lossClones.filter(x => x !== c);
+        };
+        anim.onfinish = land;
+        later(land, FLIGHT + 120);
+      }, t + j * STAGGER);
+    });
+    t += spans.length * STAGGER + ROW_GAP;
+  });
+  finish(t + FLIGHT + 250);
 }
 
 function onTileClick(word){
@@ -2066,19 +2150,27 @@ function endGame(won){
   gameOver = true;
   document.getElementById('submit-btn').disabled = true;
 
+  document.body.classList.add('game-over');
+  const showEndPanel = () => { document.getElementById('end-panel').style.display = 'block'; };
+
   if(!won){
-    CATEGORIES.forEach(cat => {
-      if(!solved.includes(cat)) solved.push(cat);
+    const tileInfo = {};
+    document.querySelectorAll('#grid .tile').forEach(el => {
+      tileInfo[el.textContent] = { rect: el.getBoundingClientRect(), fontSize: getComputedStyle(el).fontSize };
     });
+    const pending = CATEGORIES.filter(cat => !solved.includes(cat));
+    pending.forEach(cat => solved.push(cat));
     tiles = [];
     selected = [];
-    renderSolvedRows();
+    clearLossAnim();
+    renderSolvedRows(pending);
     renderGrid();
     setMessage('');
+    animateLoss(tileInfo, showEndPanel);
+  } else {
+    showEndPanel();
   }
 
-  document.getElementById('end-panel').style.display = 'block';
-  document.body.classList.add('game-over');
   const endTitle = document.getElementById('end-title');
   const endSub = document.getElementById('end-subtitle');
   endTitle.textContent = won ? 'Spot on!' : '';
