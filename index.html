@@ -312,6 +312,19 @@
   #start-panel footer{ line-height:1.6; }
   #play-btn{ font-size:16px; letter-spacing:0.12em; padding:14px 52px; min-height:48px; }
   @media (max-width: 420px){ body.start h1{ font-size:36px; } }
+  @media (max-width: 430px){
+    body:not(.start){ padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px)); }
+    body:not(.start) .mode-row{ margin-bottom: 8px; }
+    body:not(.start) .mode-row label{ min-height: 36px; }
+    body:not(.start) .mode-right{ gap: 4px; }
+    body:not(.start) #theme-toggle{ padding: 3px 9px; }
+    body:not(.start) #grid{ gap: 6px; margin-bottom: 8px; }
+    body:not(.start) .tile{ aspect-ratio: auto; height: clamp(52px, calc((100svh - 205px) / 4), 88px); }
+    body:not(.start) #message{ margin-bottom: 4px; }
+    body:not(.start) .controls[style]{ margin-top: 8px !important; }
+    body:not(.start) .solved-row{ min-height: 0; }
+    body:not(.start) #end-panel{ margin-top: 10px; }
+  }
 </style>
 </head>
 <body class="start">
