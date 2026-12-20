@@ -2021,8 +2021,8 @@ function animateLoss(tileInfo, onDone){
     let t = 0;
     rows.forEach(row => {
       later(() => row.classList.add('words-in'), t);
-      later(() => row.classList.add('names-in'), t + 500);
-      t += 500 + NAME_FADE + NAME_PAUSE;
+      later(() => row.classList.add('names-in'), t + 1000);
+      t += 1000 + NAME_FADE + NAME_PAUSE;
     });
     later(onDone, t);
     return;
@@ -2063,7 +2063,7 @@ function animateLoss(tileInfo, onDone){
         later(land, FLIGHT + 120);
       }, t + j * STAGGER);
     });
-    const filled = t + (spans.length - 1) * STAGGER + FLIGHT + 250;
+    const filled = t + (spans.length - 1) * STAGGER + FLIGHT + 1000;
     later(() => row.classList.add('names-in'), filled);
     t = filled + NAME_FADE + NAME_PAUSE;
   });
