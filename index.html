@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>British Connexions</title>
+<meta name="claude:search" content="A British word-grouping puzzle game. Players pick four of sixteen tiles that share a hidden link, with four mistakes allowed. Themes cover British slang, places, food, music, literature, films and wordplay, on a cream newspaper-style board with a dark mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F1ECE1;
+    --paper-2: #E8E1D2;
+    --ink: #1D2B45;
+    --ink-soft: #4B5670;
+    --rule: #C9BFA8;
+    --brick: #A5432A;
+
+    --yellow-fill: #DDBD57;
+    --yellow-text: #40330A;
+    --green-fill: #5C8368;
+    --green-text: #FFFFFF;
+    --blue-fill: #3F6E9E;
+    --blue-text: #FFFFFF;
+    --purple-fill: #7A5583;
+    --purple-text: #FFFFFF;
+  }
+
+  :root[data-theme="dark"]{
+    --paper:#14181F; --paper-2:#232A38; --ink:#EAE5D9; --ink-soft:#A5ADBD; --rule:#394258; --brick:#E8826A;
+    --yellow-fill:#CDAE48; --yellow-text:#1F1805;
+    --green-fill:#4B7559; --blue-fill:#3B6794; --purple-fill:#6F4C79;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#14181F; --paper-2:#232A38; --ink:#EAE5D9; --ink-soft:#A5ADBD; --rule:#394258; --brick:#E8826A;
+      --yellow-fill:#CDAE48; --yellow-text:#1F1805;
+      --green-fill:#4B7559; --blue-fill:#3B6794; --purple-fill:#6F4C79;
+    }
+  }
+  body{ transition: background 0.2s ease, color 0.2s ease; }
+  #theme-toggle{ position:fixed; bottom:14px; right:14px; padding:6px 12px; font-size:11px; z-index:5; background:var(--paper); }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--paper);
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+    padding: 28px 14px 60px;
+  }
+  .sheet{ width:100%; max-width: 560px; }
+  header{
+    text-align:center;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 6px;
+  }
+  .kicker{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brick);
+    display:flex;
+    justify-content:space-between;
+    margin-bottom: 6px;
+  }
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 36px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .subhead{
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .instructions{
+    text-align:center;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin: 16px 0 14px;
+    line-height: 1.5;
+  }
+  .mode-row{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .mode-row label{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor:pointer;
+  }
+  .mode-row input{ accent-color: var(--brick); width:15px; height:15px; margin:0; }
+  .mode-row select{ font-family:'IBM Plex Mono', monospace; font-size:12px; padding:4px 8px; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); border-radius:6px; margin-left:6px; }
+  .mode-row .hint{ font-family:'IBM Plex Mono', monospace; font-size:11px; color: var(--ink-soft); text-align:center; text-transform:none; letter-spacing:0; }
+  .mode-row .hint{ color: var(--ink-soft); text-transform:none; letter-spacing:0; }
+
+  #solved-rows{
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .solved-row{
+    border-radius: 6px;
+    padding: 12px 16px;
+    text-align:center;
+    animation: reveal 0.35s ease;
+  }
+  @keyframes reveal{
+    from{ transform: scale(0.9); opacity:0; }
+    to{ transform: scale(1); opacity:1; }
+  }
+  .solved-row .cat-name{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .solved-row .cat-items{ font-size: 13px; margin-top: 3px; opacity: 0.9; }
+  #grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .tile{
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    aspect-ratio: 1.35 / 1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    cursor:pointer;
+    user-select:none;
+    word-break: break-word;
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .tile:hover{ border-color: var(--ink-soft); }
+  .tile.selected{
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: scale(0.97);
+  }
+  .tile.shake{ animation: shake 0.4s ease; }
+  @keyframes shake{
+    10%,90%{ transform: translateX(-2px); }
+    20%,80%{ transform: translateX(3px); }
+    30%,50%,70%{ transform: translateX(-5px); }
+    40%,60%{ transform: translateX(5px); }
+  }
+  #message{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    color: var(--brick);
+    height: 18px;
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+  .controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap: 22px;
+    margin-bottom: 4px;
+  }
+  .mistakes{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  .pips{ display:flex; gap:5px; }
+  .pip{
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--brick);
+    border: 1px solid var(--brick);
+  }
+  .pip.used{ background: transparent; }
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor:pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  button:hover{ background: var(--ink); color: var(--paper); }
+  button:disabled{ opacity: 0.35; cursor:default; background:transparent; color:var(--ink); }
+  button.primary{ background: var(--ink); color: var(--paper); }
+  button.primary:hover{ background: var(--brick); border-color: var(--brick); }
+  button.primary:disabled:hover{ background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  #end-panel{
+    display:none;
+    text-align:center;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 3px solid var(--ink);
+  }
+  #end-panel h2{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  #end-panel p{ font-size: 13.5px; color: var(--ink-soft); margin: 0 0 14px; }
+  footer{
+    text-align:center;
+    margin-top: 24px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+  .tile.long{ font-size: 11.5px; }
+  .tile.xlong{ font-size: 10px; letter-spacing: 0; }
+  @media (max-width: 420px){
+    .tile.long{ font-size: 9.5px; }
+    .tile.xlong{ font-size: 8.5px; }
+  }
+  @media (max-width: 420px){
+    h1{ font-size: 27px; }
+    .tile{ font-size: 10.5px; padding: 3px; }
+  }
+</style>
+</head>
+<body>
+<button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
+<div class="sheet">
+  <header>
+    <div class="kicker"><span id="puzzle-no">Britain</span><span id="today-date"></span></div>
+    <h1>British Connexions</h1>
+    <div class="subhead">Four groups of four — all of it British</div>
+  </header>
+
+  <div class="mode-row">
+    <label><input type="checkbox" id="mix-toggle" checked> Mix puzzles <span class="hint">— groups drawn from different puzzles</span></label>
+  </div>
+
+  <div id="solved-rows"></div>
+  <div id="grid"></div>
+  <div id="message">&nbsp;</div>
+
+  <div class="controls">
+    <div class="mistakes">
+      Mistakes remaining
+      <div class="pips" id="pips"></div>
+    </div>
+  </div>
+  <div class="controls" style="margin-top:12px;">
+    <button id="shuffle-btn">Shuffle</button>
+    <button id="deselect-btn">Deselect all</button>
+    <button id="submit-btn" class="primary" disabled>Submit</button>
+  </div>
+
+  <div id="end-panel">
+    <h2 id="end-title"></h2>
+    <p id="end-subtitle"></p>
+    <button id="play-again-btn">Next puzzle</button>
+  </div>
+
+  <footer>Not affiliated with the New York Times. A homemade British word puzzle.</footer>
+</div>
+
+<script>
+const PUZZLES = [
+  [
+    { name: "Famous London markets", color: "yellow",
+      words: ["BOROUGH", "CAMDEN", "PORTOBELLO", "PETTICOAT LANE"] },
+    { name: "Cathedral cities", color: "green",
+      words: ["ELY", "WELLS", "DURHAM", "LICHFIELD"] },
+    { name: "Tube stations", color: "blue",
+      words: ["ELEPHANT AND CASTLE", "ANGEL", "MONUMENT", "OLD STREET"] },
+    { name: "Hide a number", color: "purple",
+      words: ["STONE COLD", "BATTEN", "WEIGHT", "STENCIL"] }
+  ],
+  [
+    { name: "Types of loaf", color: "yellow",
+      words: ["BLOOMER", "COTTAGE", "SPLIT TIN", "COB"] },
+    { name: "Garden birds", color: "green",
+      words: ["ROBIN", "WREN", "FINCH", "COLLARED DOVE"] },
+    { name: "London parks", color: "blue",
+      words: ["HYDE", "REGENT'S", "BATTERSEA", "PRIMROSE HILL"] },
+    { name: "Lake District lakes", color: "purple",
+      words: ["WINDERMERE", "ULLSWATER", "BUTTERMERE", "DERWENT WATER"] }
+  ],
+  [
+    { name: "Biscuit tin classics", color: "yellow",
+      words: ["HOBNOB", "DIGESTIVE", "BOURBON", "GARIBALDI"] },
+    { name: "Traditional British puddings", color: "green",
+      words: ["SPOTTED DICK", "ROLY-POLY", "TRIFLE", "CRUMBLE"] },
+    { name: "Pub snacks", color: "blue",
+      words: ["SCOTCH EGG", "SCAMPI FRIES", "PORK SCRATCHINGS", "PLOUGHMAN'S"] },
+    { name: "___ roll", color: "purple",
+      words: ["SAUSAGE", "SWISS", "SPRING", "DRUM"] }
+  ],
+  [
+    { name: "Slang for money", color: "yellow",
+      words: ["QUID", "FIVER", "TENNER", "FILTHY LUCRE"] },
+    { name: "Slang for exhausted", color: "green",
+      words: ["KNACKERED", "SHATTERED", "WHACKED", "DEAD BEAT"] },
+    { name: "Slang for a friend", color: "blue",
+      words: ["MATE", "OLD BEAN", "BRUV", "CHINA"] },
+    { name: "Slang for nonsense", color: "purple",
+      words: ["CODSWALLOP", "POPPYCOCK", "TWADDLE", "TOMMY ROT"] }
+  ],
+  [
+    { name: "Cockney slang for body parts", color: "yellow",
+      words: ["BARNET", "PLATES", "LOAF", "BOAT"] },
+    { name: "Cockney rhyming slang, shortened", color: "green",
+      words: ["DOG", "TEA LEAF", "PORKIES", "BUTCHERS"] },
+    { name: "Slang for a cup of tea", color: "blue",
+      words: ["CUPPA", "BREW", "CHAR", "ROSIE LEE"] },
+    { name: "Slang for excellent", color: "purple",
+      words: ["BRILL", "SMASHING", "CRACKING", "TOP DRAWER"] }
+  ],
+  [
+    { name: "Scottish words", color: "yellow",
+      words: ["BAIRN", "DREICH", "BRAW", "KIRK"] },
+    { name: "Northern English words", color: "green",
+      words: ["NOWT", "GINNEL", "MARDY", "EH UP"] },
+    { name: "Welsh words", color: "blue",
+      words: ["CWTCH", "HWYL", "EISTEDDFOD", "BARA BRITH"] },
+    { name: "Irish slang", color: "purple",
+      words: ["CRAIC", "FECK", "GIVE OUT", "BANJAXED"] }
+  ],
+  [
+    { name: "Slang for the toilet", color: "yellow",
+      words: ["LOO", "KHAZI", "SMALLEST ROOM", "BOG"] },
+    { name: "Slang for the pub", color: "green",
+      words: ["BOOZER", "LOCAL", "WATERING HOLE", "TAVERN"] },
+    { name: "Slang for the police", color: "blue",
+      words: ["PLOD", "OLD BILL", "COPPERS", "BOBBIES"] },
+    { name: "Slang for very drunk", color: "purple",
+      words: ["LEGLESS", "WORSE FOR WEAR", "PLASTERED", "HAMMERED"] }
+  ],
+  [
+    { name: "Britpop bands", color: "yellow",
+      words: ["BLUR", "OASIS", "PULP", "SUEDE"] },
+    { name: "Beatles albums", color: "green",
+      words: ["REVOLVER", "RUBBER SOUL", "HELP", "LET IT BE"] },
+    { name: "British girl groups", color: "blue",
+      words: ["SUGABABES", "GIRLS ALOUD", "ALL SAINTS", "BANANARAMA"] },
+    { name: "Brass band instruments", color: "purple",
+      words: ["EUPHONIUM", "CORNET", "TROMBONE", "TUBA"] }
+  ],
+  [
+    { name: "British composers", color: "yellow",
+      words: ["ELGAR", "HOLST", "BRITTEN", "PURCELL"] },
+    { name: "Last Night of the Proms favourites", color: "green",
+      words: ["JERUSALEM", "RULE BRITANNIA", "LAND OF HOPE AND GLORY", "AULD LANG SYNE"] },
+    { name: "Gilbert and Sullivan operas", color: "blue",
+      words: ["THE MIKADO", "PINAFORE", "IOLANTHE", "RUDDIGORE"] },
+    { name: "Start with an instrument", color: "purple",
+      words: ["HORNET", "HARPOON", "ORGANISE", "BELLOW"] }
+  ],
+  [
+    { name: "Spice Girls nicknames", color: "yellow",
+      words: ["SCARY", "SPORTY", "POSH", "BABY"] },
+    { name: "Take That members", color: "green",
+      words: ["GARY", "ROBBIE", "HOWARD", "JASON"] },
+    { name: "Westlife members", color: "blue",
+      words: ["SHANE", "NICKY", "KIAN", "MARK"] },
+    { name: "One Direction members", color: "purple",
+      words: ["HARRY", "NIALL", "LOUIS", "ZAYN"] }
+  ],
+  [
+    { name: "UK Eurovision acts", color: "yellow",
+      words: ["BUCKS FIZZ", "KATRINA AND THE WAVES", "SANDIE SHAW", "LULU"] },
+    { name: "Grime artists", color: "green",
+      words: ["STORMZY", "SKEPTA", "DIZZEE RASCAL", "WILEY"] },
+    { name: "UK music festivals", color: "blue",
+      words: ["BOOMTOWN", "LATITUDE", "DOWNLOAD", "READING"] },
+    { name: "Bands with numbers in the name", color: "purple",
+      words: ["UB40", "S CLUB 7", "EAST 17", "THE 1975"] }
+  ],
+  [
+    { name: "Crisp brands", color: "yellow",
+      words: ["QUAVERS", "WOTSITS", "SKIPS", "MONSTER MUNCH"] },
+    { name: "Chocolate bars", color: "green",
+      words: ["CRUNCHIE", "YORKIE", "DOUBLE DECKER", "WISPA"] },
+    { name: "Old-fashioned sweet shop favourites", color: "blue",
+      words: ["HUMBUG", "GOBSTOPPER", "PEAR DROP", "FLYING SAUCER"] },
+    { name: "___ nut", color: "purple",
+      words: ["GINGER", "BRAZIL", "DOUGH", "CHEST"] }
+  ],
+  [
+    { name: "On a full English", color: "yellow",
+      words: ["BLACK PUDDING", "FRIED BREAD", "BAKED BEANS", "TOMATO"] },
+    { name: "Regional British dishes", color: "green",
+      words: ["CORNISH PASTY", "BAKEWELL TART", "YORKSHIRE PUDDING", "LANCASHIRE HOTPOT"] },
+    { name: "Scottish dishes", color: "blue",
+      words: ["HAGGIS", "CULLEN SKINK", "CRANACHAN", "TABLET"] },
+    { name: "Welsh dishes", color: "purple",
+      words: ["CAWL", "LAVERBREAD", "WELSH RAREBIT", "GLAMORGAN SAUSAGE"] }
+  ],
+  [
+    { name: "Styles of beer", color: "yellow",
+      words: ["BITTER", "PALE ALE", "STOUT", "PORTER"] },
+    { name: "Gin brands", color: "green",
+      words: ["GORDON'S", "BOMBAY SAPPHIRE", "TANQUERAY", "HENDRICK'S"] },
+    { name: "Scotch whisky distilleries", color: "blue",
+      words: ["LAPHROAIG", "GLENFIDDICH", "HIGHLAND PARK", "LAGAVULIN"] },
+    { name: "Hide a drink", color: "purple",
+      words: ["TALENT", "ENGINE", "CRUMB", "SPORTS"] }
+  ],
+  [
+    { name: "Tea brands", color: "yellow",
+      words: ["PG TIPS", "YORKSHIRE", "TETLEY", "TWININGS"] },
+    { name: "British cheeses", color: "green",
+      words: ["CHEDDAR", "STILTON", "WENSLEYDALE", "RED LEICESTER"] },
+    { name: "Condiments and pantry brands", color: "blue",
+      words: ["HP SAUCE", "BISTO", "COLMAN'S", "MARMITE"] },
+    { name: "___ bun", color: "purple",
+      words: ["CHELSEA", "BATH", "HOT CROSS", "CURRANT"] }
+  ],
+  [
+    { name: "English counties", color: "yellow",
+      words: ["KENT", "DEVON", "DORSET", "ISLE OF WIGHT"] },
+    { name: "Scottish islands", color: "green",
+      words: ["SKYE", "ISLAY", "FAIR ISLE", "ARRAN"] },
+    { name: "Welsh towns and cities", color: "blue",
+      words: ["CARDIFF", "SWANSEA", "NEWPORT", "MERTHYR TYDFIL"] },
+    { name: "English rivers", color: "purple",
+      words: ["THAMES", "SEVERN", "GREAT OUSE", "MERSEY"] }
+  ],
+  [
+    { name: "National parks", color: "yellow",
+      words: ["DARTMOOR", "PEAK DISTRICT", "SNOWDONIA", "CAIRNGORMS"] },
+    { name: "Mountains", color: "green",
+      words: ["BEN NEVIS", "SNOWDON", "SCAFELL PIKE", "HELVELLYN"] },
+    { name: "Yorkshire cities", color: "blue",
+      words: ["LEEDS", "SHEFFIELD", "KINGSTON UPON HULL", "YORK"] },
+    { name: "Scottish cities", color: "purple",
+      words: ["EDINBURGH", "GLASGOW", "ABERDEEN", "DUNDEE"] }
+  ],
+  [
+    { name: "London boroughs", color: "yellow",
+      words: ["CAMDEN", "HACKNEY", "ISLINGTON", "WALTHAM FOREST"] },
+    { name: "Thames bridges", color: "green",
+      words: ["TOWER", "LONDON", "GOLDEN JUBILEE", "WESTMINSTER"] },
+    { name: "English castles", color: "blue",
+      words: ["WINDSOR", "WARWICK", "DOVER", "LEEDS"] },
+    { name: "Start with a colour", color: "purple",
+      words: ["GREENWICH", "BLACKPOOL", "BLACK MOUNTAINS", "WHITEHAVEN"] }
+  ],
+  [
+    { name: "Northern Irish towns and cities", color: "yellow",
+      words: ["BELFAST", "DERRY", "ARMAGH", "LISBURN"] },
+    { name: "Channel Islands", color: "green",
+      words: ["JERSEY", "GUERNSEY", "ALDERNEY", "SARK"] },
+    { name: "Cornish towns", color: "blue",
+      words: ["PENZANCE", "ST IVES", "NEWQUAY", "FALMOUTH"] },
+    { name: "Cinque Ports", color: "purple",
+      words: ["HASTINGS", "SANDWICH", "HYTHE", "NEW ROMNEY"] }
+  ],
+  [
+    { name: "London neighbourhoods", color: "yellow",
+      words: ["SHOREDITCH", "BRIXTON", "PECKHAM", "KENTISH TOWN"] },
+    { name: "Thames-side towns", color: "green",
+      words: ["MAIDENHEAD", "READING", "HENLEY", "MARLOW"] },
+    { name: "Gentlemen's clubs", color: "blue",
+      words: ["WHITE'S", "BOODLE'S", "BROOKS'S", "THE REFORM"] },
+    { name: "Outer London commuter towns", color: "purple",
+      words: ["AMERSHAM", "CHESHAM", "EPPING", "POTTERS BAR"] }
+  ],
+  [
+    { name: "Stations that are also everyday words", color: "yellow",
+      words: ["BANK", "MONUMENT", "OVAL", "TEMPLE"] },
+    { name: "London museums", color: "green",
+      words: ["NATURAL HISTORY MUSEUM", "V AND A", "TATE MODERN", "HORNIMAN"] },
+    { name: "Docklands places", color: "blue",
+      words: ["CANADA WATER", "ISLE OF DOGS", "WAPPING", "LIMEHOUSE"] },
+    { name: "South London districts", color: "purple",
+      words: ["VAUXHALL", "BERMONDSEY", "CLAPHAM", "DULWICH"] }
+  ],
+  [
+    { name: "Grand London hotels", color: "yellow",
+      words: ["THE RITZ", "SAVOY", "CLARIDGE'S", "DORCHESTER"] },
+    { name: "Monopoly squares", color: "green",
+      words: ["MAYFAIR", "STRAND", "PICCADILLY", "WHITEHALL"] },
+    { name: "Start with a colour", color: "blue",
+      words: ["BLACKFRIARS", "WHITE CITY", "GREENFORD", "WHITECHAPEL"] },
+    { name: "London hospitals", color: "purple",
+      words: ["GUY'S", "BART'S", "ST THOMAS'", "MOORFIELDS"] }
+  ],
+  [
+    { name: "Mainline termini", color: "yellow",
+      words: ["PADDINGTON", "WATERLOO", "VICTORIA", "KING'S CROSS"] },
+    { name: "East Coast Main Line stops", color: "green",
+      words: ["YORK", "DONCASTER", "PETERBOROUGH", "DARLINGTON"] },
+    { name: "London airports", color: "blue",
+      words: ["HEATHROW", "GATWICK", "STANSTED", "LUTON"] },
+    { name: "Named after landmarks", color: "purple",
+      words: ["MARBLE ARCH", "MONUMENT", "COVENT GARDEN", "ST PAUL'S"] }
+  ],
+  [
+    { name: "Jane Austen novels", color: "yellow",
+      words: ["EMMA", "PERSUASION", "SENSE AND SENSIBILITY", "NORTHANGER ABBEY"] },
+    { name: "Dickens novels", color: "green",
+      words: ["DOMBEY AND SON", "HARD TIMES", "OLIVER TWIST", "GREAT EXPECTATIONS"] },
+    { name: "Shakespeare tragedies", color: "blue",
+      words: ["HAMLET", "OTHELLO", "MACBETH", "KING LEAR"] },
+    { name: "Poets Laureate", color: "purple",
+      words: ["WORDSWORTH", "TENNYSON", "BETJEMAN", "HUGHES"] }
+  ],
+  [
+    { name: "Authors whose surnames are everyday words", color: "yellow",
+      words: ["SWIFT", "POPE", "WELLS", "FIELDING"] },
+    { name: "The Bront\u00eb siblings", color: "green",
+      words: ["CHARLOTTE", "EMILY", "ANNE", "BRANWELL"] },
+    { name: "Dickens characters", color: "blue",
+      words: ["SCROOGE", "FAGIN", "MICAWBER", "HAVISHAM"] },
+    { name: "George Orwell books", color: "purple",
+      words: ["NINETEEN EIGHTY-FOUR", "DOWN AND OUT IN PARIS AND LONDON", "HOMAGE TO CATALONIA", "THE ROAD TO WIGAN PIER"] }
+  ],
+  [
+    { name: "Roald Dahl books", color: "yellow",
+      words: ["MATILDA", "THE TWITS", "THE WITCHES", "ESIO TROT"] },
+    { name: "Beatrix Potter characters", color: "green",
+      words: ["PETER RABBIT", "JEMIMA PUDDLE-DUCK", "MRS TIGGY-WINKLE", "SQUIRREL NUTKIN"] },
+    { name: "Winnie-the-Pooh characters", color: "blue",
+      words: ["EEYORE", "PIGLET", "TIGGER", "KANGA"] },
+    { name: "Hogwarts houses", color: "purple",
+      words: ["GRYFFINDOR", "SLYTHERIN", "HUFFLEPUFF", "RAVENCLAW"] }
+  ],
+  [
+    { name: "Fictional detectives", color: "yellow",
+      words: ["HOLMES", "POIROT", "MISS MARPLE", "FATHER BROWN"] },
+    { name: "First World War poets", color: "green",
+      words: ["OWEN", "SASSOON", "RUPERT BROOKE", "GRAVES"] },
+    { name: "British playwrights", color: "blue",
+      words: ["PINTER", "STOPPARD", "ORTON", "NOEL COWARD"] },
+    { name: "Authors starting with a colour", color: "purple",
+      words: ["GREENE", "BROWNING", "BLACKMORE", "WHITE"] }
+  ],
+  [
+    { name: "Cockney rhyming slang", color: "yellow",
+      words: ["APPLES AND PEARS", "DOG AND BONE", "PLATES OF MEAT", "BUTCHER'S HOOK"] },
+    { name: "British exclamations", color: "green",
+      words: ["GORDON BENNETT", "STONE THE CROWS", "BLIMEY O'REILLY", "BLOW ME DOWN"] },
+    { name: "Ways to say excellent", color: "blue",
+      words: ["BEE'S KNEES", "CAT'S WHISKERS", "TOP NOTCH", "DEAD GOOD"] },
+    { name: "British dishes with silly names", color: "purple",
+      words: ["TOAD IN THE HOLE", "BUBBLE AND SQUEAK", "SPOTTED DICK", "BANGERS AND MASH"] }
+  ],
+  [
+    { name: "Common pub names", color: "yellow",
+      words: ["RED LION", "ROYAL OAK", "WHITE HART", "KING'S HEAD"] },
+    { name: "Seaside resorts", color: "green",
+      words: ["BRIGHTON", "BLACKPOOL", "MARGATE", "SCARBOROUGH"] },
+    { name: "West End theatres", color: "blue",
+      words: ["PALLADIUM", "LYCEUM", "GARRICK", "APOLLO"] },
+    { name: "Fashionable London districts", color: "purple",
+      words: ["SOHO", "BELGRAVIA", "CHELSEA", "KENSINGTON"] }
+  ],
+  [
+    { name: "Royal titles", color: "yellow",
+      words: ["DUKE OF YORK", "PRINCE OF WALES", "EARL OF WESSEX", "PRINCESS ROYAL"] },
+    { name: "London landmarks", color: "green",
+      words: ["BIG BEN", "NELSON'S COLUMN", "THE SHARD", "THE GHERKIN"] },
+    { name: "High street names", color: "blue",
+      words: ["MARKS AND SPENCER", "PIZZA EXPRESS", "PRET A MANGER", "JOHN LEWIS"] },
+    { name: "Newspapers", color: "purple",
+      words: ["DAILY MAIL", "EVENING STANDARD", "THE GUARDIAN", "THE TIMES"] }
+  ],
+  [
+    { name: "British fashion retailers", color: "yellow",
+      words: ["NEXT", "RIVER ISLAND", "TOPSHOP", "MONSOON"] },
+    { name: "British heritage brands", color: "green",
+      words: ["BARBOUR", "BURBERRY", "AQUASCUTUM", "LAURA ASHLEY"] },
+    { name: "Savile Row tailors", color: "blue",
+      words: ["GIEVES AND HAWKES", "HENRY POOLE", "HUNTSMAN", "ANDERSON AND SHEPPARD"] },
+    { name: "British fabrics and patterns", color: "purple",
+      words: ["HARRIS TWEED", "TARTAN", "HERRINGBONE", "HOUNDSTOOTH"] }
+  ],
+  [
+    { name: "Begin with a number", color: "yellow",
+      words: ["FIVER", "TENNER", "SIXTH FORM", "ONESIE"] },
+    { name: "Begin with a drink", color: "green",
+      words: ["PORTLAND BILL", "RUMBLE", "TEASPOON", "GINGHAM"] },
+    { name: "End with a number", color: "blue",
+      words: ["WEIGHT", "LISTEN", "ALONE", "FREIGHT"] },
+    { name: "Begin with a planet", color: "purple",
+      words: ["MARSHMALLOW", "EARTHENWARE", "SATURNINE", "PLUTOCRAT"] }
+  ],
+  [
+    { name: "Begin with a body part", color: "yellow",
+      words: ["CHINCHILLA", "SHINGLE", "EARL GREY", "LIPSTICK"] },
+    { name: "End with a body part", color: "green",
+      words: ["WORSHIP", "TULIP", "FIRE ALARM", "BULLSEYE"] },
+    { name: "Begin with a month", color: "blue",
+      words: ["JANITOR", "APRON", "AUGUR", "DECADE"] },
+    { name: "Begin with an English city", color: "purple",
+      words: ["BATHROBE", "WELLSPRING", "ELYSIAN", "YORKIE"] }
+  ],
+  [
+    { name: "Begin with a colour", color: "yellow",
+      words: ["BLUE MOON", "GREEN FINGERS", "YELLOW BELLY", "PURPLE PATCH"] },
+    { name: "Weather idioms", color: "green",
+      words: ["UNDER THE WEATHER", "STEAL SOMEONE'S THUNDER", "STORM IN A TEACUP", "ON CLOUD NINE"] },
+    { name: "Begin with a body part", color: "blue",
+      words: ["HEAD START", "HAND OVER FIST", "EAR TO THE GROUND", "NOSE DIVE"] },
+    { name: "Food idioms", color: "purple",
+      words: ["PIECE OF CAKE", "SPILL THE BEANS", "COOL AS A CUCUMBER", "BREAD AND BUTTER"] }
+  ],
+  [
+    { name: "English spa towns", color: "yellow",
+      words: ["BATH", "HARROGATE", "BUXTON", "TUNBRIDGE WELLS"] },
+    { name: "Outer Hebrides", color: "green",
+      words: ["HARRIS", "LEWIS", "BARRA", "SOUTH UIST"] },
+    { name: "Cornish fishing villages", color: "blue",
+      words: ["PADSTOW", "MEVAGISSEY", "MOUSEHOLE", "PORT ISAAC"] },
+    { name: "Ferry ports", color: "purple",
+      words: ["DOVER", "HARWICH", "FISHGUARD", "PEMBROKE DOCK"] }
+  ],
+  [
+    { name: "Beatles songs", color: "yellow",
+      words: ["HEY JUDE", "LET IT BE", "YELLOW SUBMARINE", "ELEANOR RIGBY"] },
+    { name: "Queen songs", color: "green",
+      words: ["BOHEMIAN RHAPSODY", "RADIO GA GA", "DON'T STOP ME NOW", "SOMEBODY TO LOVE"] },
+    { name: "Oasis songs", color: "blue",
+      words: ["WONDERWALL", "CHAMPAGNE SUPERNOVA", "DON'T LOOK BACK IN ANGER", "LIVE FOREVER"] },
+    { name: "UK Eurovision winners", color: "purple",
+      words: ["PUPPET ON A STRING", "BOOM BANG A BANG", "MAKING YOUR MIND UP", "LOVE SHINE A LIGHT"] }
+  ],
+  [
+    { name: "End with a colour", color: "yellow",
+      words: ["ROYAL BLUE", "RACING GREEN", "BRICK RED", "SHOCKING PINK"] },
+    { name: "End with a day of the week", color: "green",
+      words: ["BLACK FRIDAY", "MAUNDY THURSDAY", "ASH WEDNESDAY", "PANCAKE TUESDAY"] },
+    { name: "Begin with a fruit", color: "blue",
+      words: ["APPLE CRUMBLE", "LEMON CURD", "GOOSEBERRY FOOL", "DAMSON JAM"] },
+    { name: "Begin with a vegetable", color: "purple",
+      words: ["CARROT CAKE", "PEA SOUP", "ONION BHAJI", "LEEK AND POTATO"] }
+  ],
+  [
+    { name: "Cockney slang for body parts", color: "yellow",
+      words: ["PLATES", "LOAF", "BOAT", "BARNET"] },
+    { name: "London boroughs", color: "green",
+      words: ["BEXLEY", "TOWER HAMLETS", "ENFIELD", "HACKNEY"] },
+    { name: "Regional bread rolls", color: "blue",
+      words: ["BAP", "COB", "BARM", "STOTTIE CAKE"] },
+    { name: "Boats on British waterways", color: "purple",
+      words: ["PUNT", "WHERRY", "NARROW BOAT", "BARGE"] }
+  ],
+  [
+    { name: "Shades of colour", color: "yellow",
+      words: ["TEAL", "DUCK EGG", "CERISE", "MAGENTA"] },
+    { name: "Fruits", color: "green",
+      words: ["LEMON", "LIME", "PLUM", "DAMSON"] },
+    { name: "Mobile networks", color: "blue",
+      words: ["ORANGE", "TESCO MOBILE", "THREE", "EE"] },
+    { name: "Apple varieties", color: "purple",
+      words: ["BRAMLEY", "COX", "EGREMONT RUSSET", "BRAEBURN"] }
+  ],
+  [
+    { name: "Slang for money", color: "yellow",
+      words: ["QUID", "FIVER", "BAG OF SAND", "GRAND"] },
+    { name: "Slang for a drink", color: "green",
+      words: ["ONE FOR THE ROAD", "TOT", "DRAM", "NIP"] },
+    { name: "Freshwater fish", color: "blue",
+      words: ["PIKE", "DACE", "TENCH", "MIRROR CARP"] },
+    { name: "Ways to complain", color: "purple",
+      words: ["MOAN", "WHINGE", "GRUMBLE", "KICK UP A FUSS"] }
+  ],
+  [
+    { name: "London landmarks", color: "yellow",
+      words: ["BIG BEN", "THE SHARD", "THE GHERKIN", "MARBLE ARCH"] },
+    { name: "British inventions", color: "green",
+      words: ["SPINNING JENNY", "PENICILLIN", "JET ENGINE", "WORLD WIDE WEB"] },
+    { name: "Cockney rhyming slang", color: "blue",
+      words: ["APPLES AND PEARS", "DOG AND BONE", "TEA LEAF", "ROSIE LEE"] },
+    { name: "British dishes with odd names", color: "purple",
+      words: ["BUBBLE AND SQUEAK", "TOAD IN THE HOLE", "SPOTTED DICK", "BANGERS AND MASH"] }
+  ],
+  [
+    { name: "Common pub names", color: "yellow",
+      words: ["RED LION", "ROYAL OAK", "WHITE HART", "SHIP INN"] },
+    { name: "Fictional sleuths and spies", color: "green",
+      words: ["MISS MARPLE", "JAMES BOND", "HERCULE POIROT", "INSPECTOR MORSE"] },
+    { name: "National parks", color: "blue",
+      words: ["BRECON BEACONS", "PEMBROKESHIRE COAST", "LOCH LOMOND", "THE BROADS"] },
+    { name: "Pantomimes", color: "purple",
+      words: ["SNOW WHITE", "PUSS IN BOOTS", "DICK WHITTINGTON", "JACK AND THE BEANSTALK"] }
+  ],
+  [
+    { name: "Prime ministers", color: "yellow",
+      words: ["CHURCHILL", "THATCHER", "ATTLEE", "LLOYD GEORGE"] },
+    { name: "Royal houses", color: "green",
+      words: ["TUDOR", "STUART", "WINDSOR", "HANOVER"] },
+    { name: "Famous battles", color: "blue",
+      words: ["BOSWORTH FIELD", "AGINCOURT", "TRAFALGAR", "WATERLOO"] },
+    { name: "Wives of Henry VIII", color: "purple",
+      words: ["BOLEYN", "ANNE OF CLEVES", "PARR", "HOWARD"] }
+  ],
+  [
+    { name: "British scientists", color: "yellow",
+      words: ["NEWTON", "DARWIN", "ROSALIND FRANKLIN", "FARADAY"] },
+    { name: "British engineers and architects", color: "green",
+      words: ["BRUNEL", "INIGO JONES", "STEPHENSON", "WREN"] },
+    { name: "British explorers", color: "blue",
+      words: ["SCOTT", "SHACKLETON", "CAPTAIN COOK", "DRAKE"] },
+    { name: "Famous Alans", color: "purple",
+      words: ["TURING", "SUGAR", "PARTRIDGE", "BENNETT"] }
+  ],
+  [
+    { name: "Types of rain", color: "yellow",
+      words: ["DRIZZLE", "SHOWER", "DOWNPOUR", "CATS AND DOGS"] },
+    { name: "Seaside staples", color: "green",
+      words: ["DECKCHAIR", "WINDBREAK", "CANDYFLOSS", "DONKEY RIDE"] },
+    { name: "Fish and chip shop fish", color: "blue",
+      words: ["HADDOCK", "PLAICE", "COD", "ROCK SALMON"] },
+    { name: "Shipping forecast areas", color: "purple",
+      words: ["DOGGER", "FISHER", "LUNDY", "GERMAN BIGHT"] }
+  ],
+  [
+    { name: "Old British coins", color: "yellow",
+      words: ["FARTHING", "SHILLING", "GUINEA", "HALF CROWN"] },
+    { name: "Supermarkets", color: "green",
+      words: ["TESCO", "ASDA", "MARKS AND SPENCER", "WAITROSE"] },
+    { name: "High street banks", color: "blue",
+      words: ["BARCLAYS", "LLOYDS", "NATWEST", "HALIFAX"] },
+    { name: "Famous department stores", color: "purple",
+      words: ["HARRODS", "SELFRIDGES", "LIBERTY", "FORTNUM AND MASON"] }
+  ],
+  [
+    { name: "Cluedo suspects", color: "yellow",
+      words: ["MISS SCARLETT", "MUSTARD", "PEACOCK", "PLUM"] },
+    { name: "Cluedo weapons", color: "green",
+      words: ["CANDLESTICK", "LEAD PIPE", "ROPE", "REVOLVER"] },
+    { name: "Cluedo rooms", color: "blue",
+      words: ["CONSERVATORY", "BALLROOM", "LOUNGE", "STUDY"] },
+    { name: "Monopoly tokens", color: "purple",
+      words: ["THIMBLE", "BOOT", "TOP HAT", "SCOTTIE DOG"] }
+  ],
+  [
+    { name: "Christmas dinner", color: "yellow",
+      words: ["TURKEY", "SPROUTS", "STUFFING", "GRAVY"] },
+    { name: "Bonfire Night", color: "green",
+      words: ["SPARKLER", "CATHERINE WHEEL", "ROCKET", "BANGER"] },
+    { name: "Panto staples", color: "blue",
+      words: ["DAME", "PRINCIPAL BOY", "PANTOMIME HORSE", "FAIRY GODMOTHER"] },
+    { name: "Easter treats", color: "purple",
+      words: ["SIMNEL CAKE", "CREME EGG", "HOT CROSS BUN", "EASTER BUNNY"] }
+  ],
+  [
+    { name: "Bond actors", color: "yellow",
+      words: ["CONNERY", "DALTON", "BROSNAN", "CRAIG"] },
+    { name: "British sculptors", color: "green",
+      words: ["MOORE", "HEPWORTH", "GORMLEY", "EPSTEIN"] },
+    { name: "Scottish rivers", color: "blue",
+      words: ["TAY", "SPEY", "DEE", "CLYDE"] },
+    { name: "Hairstyles", color: "purple",
+      words: ["PIXIE CUT", "MULLET", "SHORT BACK AND SIDES", "BOB"] }
+  ],
+  [
+    { name: "Pencil case items", color: "yellow",
+      words: ["LEAD", "SET SQUARE", "RULER", "SHARPENER"] },
+    { name: "Types of curtain", color: "green",
+      words: ["IRON", "SHOWER", "NET", "STAGE"] },
+    { name: "Laundry jobs", color: "blue",
+      words: ["PRESS", "STEAM", "FOLD", "PEG OUT"] },
+    { name: "Hot drinks", color: "purple",
+      words: ["COCOA", "MOCHA", "LATTE", "HOT TODDY"] }
+  ],
+  [
+    { name: "Slang for a head", color: "yellow",
+      words: ["BONCE", "NOGGIN", "NOODLE", "NUT"] },
+    { name: "Slang for hit", color: "green",
+      words: ["FOURPENNY ONE", "WALLOP", "BELT", "SOCK"] },
+    { name: "Slang for an idiot", color: "blue",
+      words: ["BERK", "DOZY MARE", "PRAT", "PLONKER"] },
+    { name: "Sandwich slang", color: "purple",
+      words: ["BUTTY", "SARNIE", "SANGER", "BAP"] }
+  ],
+  [
+    { name: "Puddings", color: "yellow",
+      words: ["ROLY-POLY", "SPOTTED DICK", "ETON MESS", "CRUMBLE"] },
+    { name: "British cheeses", color: "green",
+      words: ["CHEDDAR", "STILTON", "CAERPHILLY", "DOUBLE GLOUCESTER"] },
+    { name: "English counties", color: "blue",
+      words: ["CHESHIRE", "KENT", "DORSET", "COUNTY DURHAM"] },
+    { name: "___ pie", color: "purple",
+      words: ["SHEPHERD'S", "COTTAGE", "STEAK AND KIDNEY", "PORK"] }
+  ],
+  [
+    { name: "The Beatles", color: "yellow",
+      words: ["JOHN", "PAUL", "GEORGE", "RINGO"] },
+    { name: "English monarchs", color: "green",
+      words: ["HENRY", "EDWARD", "WILLIAM", "RICHARD"] },
+    { name: "Names in Beatles songs", color: "blue",
+      words: ["ELEANOR", "LUCY", "PRUDENCE", "MICHELLE"] },
+    { name: "Spice Girls", color: "purple",
+      words: ["GERI", "EMMA", "VICTORIA", "MELANIE"] }
+  ],
+  [
+    { name: "Biscuits", color: "yellow",
+      words: ["HOBNOB", "CUSTARD CREAM", "BOURBON", "GARIBALDI"] },
+    { name: "Public schools", color: "green",
+      words: ["ETON", "STOWE", "WINCHESTER", "CHARTERHOUSE"] },
+    { name: "London boroughs", color: "blue",
+      words: ["SUTTON", "LEWISHAM", "HARROW", "BARKING AND DAGENHAM"] },
+    { name: "Slang for mad", color: "purple",
+      words: ["BARKING", "BONKERS", "BATTY", "ROUND THE BEND"] }
+  ],
+  [
+    { name: "Minced oaths", color: "yellow",
+      words: ["GORDON BENNETT", "CRIKEY", "BLIMEY", "BLOOMING"] },
+    { name: "Swear words", color: "green",
+      words: ["BOLLOCKS", "BUGGER", "BLOODY", "SOD"] },
+    { name: "Insults for a fool", color: "blue",
+      words: ["TOSSER", "WANKER", "PILLOCK", "SILLY BILLY"] },
+    { name: "Slang for the backside", color: "purple",
+      words: ["ARSE", "BUM", "RUMP", "BEHIND"] }
+  ],
+  [
+    { name: "Slang for cheek", color: "yellow",
+      words: ["LIP", "SAUCE", "CHEEK", "BRASS NECK"] },
+    { name: "Old-fashioned insults", color: "green",
+      words: ["CAD", "BOUNDER", "BAD HAT", "SCOUNDREL"] },
+    { name: "Places that sound rude", color: "blue",
+      words: ["SCUNTHORPE", "WETWANG", "COCKERMOUTH", "BROWN WILLY"] },
+    { name: "Words for a fart", color: "purple",
+      words: ["TRUMP", "PARP", "WIND", "BOTTOM BURP"] }
+  ],
+  [
+    { name: "Ways to tell someone to go away", color: "yellow",
+      words: ["SLING YOUR HOOK", "HOP IT", "GET LOST", "BOG OFF"] },
+    { name: "Slang for a lout", color: "green",
+      words: ["YOB", "LOUT", "OAF", "THUG"] },
+    { name: "Slang for rubbish", color: "blue",
+      words: ["NAFF", "PANTS", "CRAP", "TOSH"] },
+    { name: "Rude gestures", color: "purple",
+      words: ["V SIGN", "RASPBERRY", "MOONING", "TWO FINGERS"] }
+  ],
+  [
+    { name: "Rhyming slang for money", color: "yellow",
+      words: ["LADY GODIVA", "PONY", "MONKEY", "BEES AND HONEY"] },
+    { name: "Rhyming slang for body parts", color: "green",
+      words: ["BOAT RACE", "PLATES OF MEAT", "MINCE PIES", "LOAF OF BREAD"] },
+    { name: "Rhyming slang for food and drink", color: "blue",
+      words: ["RUBY MURRAY", "ROSIE LEE", "PIG'S EAR", "BRITNEY SPEARS"] },
+    { name: "Rhyming slang for things", color: "purple",
+      words: ["DOG AND BONE", "APPLES AND PEARS", "JAM JAR", "SYRUP OF FIGS"] }
+  ],
+  [
+    { name: "Rhyming slang for clothing", color: "yellow",
+      words: ["DAISY ROOTS", "WHISTLE AND FLUTE", "DICKY DIRT", "TITFER"] },
+    { name: "Rhyming slang for cash", color: "green",
+      words: ["AYRTON SENNA", "SAUSAGE AND MASH", "BREAD AND HONEY", "BRASS"] },
+    { name: "Rhyming slang for drinks", color: "blue",
+      words: ["VERA LYNN", "TOM CRUISE", "BRAHMS AND LISZT", "GARY GLITTER"] },
+    { name: "Rhyming slang for body parts", color: "purple",
+      words: ["BACON AND EGGS", "CHALK FARM", "NORTH AND SOUTH", "HAMPSTEAD HEATH"] }
+  ],
+  [
+    { name: "Archaic pronouns", color: "yellow",
+      words: ["THOU", "THEE", "THY", "YE"] },
+    { name: "Archaic verb forms", color: "green",
+      words: ["ART", "HATH", "DOTH", "WILT"] },
+    { name: "Archaic interjections", color: "blue",
+      words: ["HARK", "GOOD MORROW", "PRITHEE", "FORSOOTH"] },
+    { name: "Archaic words for where and from where", color: "purple",
+      words: ["WHENCE", "WHITHER", "HENCE", "THENCE"] }
+  ],
+  [
+    { name: "Old units of measure", color: "yellow",
+      words: ["FATHOM", "FURLONG", "LEAGUE", "CUBIT"] },
+    { name: "Medieval weapons", color: "green",
+      words: ["HALBERD", "MORNING STAR", "MACE", "LONGBOW"] },
+    { name: "Medieval food and drink", color: "blue",
+      words: ["MEAD", "WASSAIL", "POTTAGE", "SMALL BEER"] },
+    { name: "Old words for people", color: "purple",
+      words: ["SWAIN", "WIGHT", "YEOMAN", "MAIDEN"] }
+  ],
+  [
+    { name: "Archaic words for perhaps", color: "yellow",
+      words: ["PERCHANCE", "MAYHAP", "PERADVENTURE", "HAPLY"] },
+    { name: "Old ways to say yes", color: "green",
+      words: ["YEA", "AYE", "VERILY", "AMEN"] },
+    { name: "Once had a wider meaning", color: "blue",
+      words: ["MEAT", "CORN", "STARVE", "GIRL"] },
+    { name: "Meanings that have drifted far", color: "purple",
+      words: ["NICE", "SILLY", "AWFUL", "FOND"] }
+  ],
+  [
+    { name: "Rude words for a stupid person", color: "yellow",
+      words: ["DIPSTICK", "NUMPTY", "MORON", "MUPPET"] },
+    { name: "Slang for having a wee", color: "green",
+      words: ["PISS", "WEE", "TINKLE", "SPEND A PENNY"] },
+    { name: "Ways to say annoyed", color: "blue",
+      words: ["MIFFED", "IN A STROP", "CHEESED OFF", "NARKED"] },
+    { name: "Slang for being sick", color: "purple",
+      words: ["SPEW", "PUKE", "HEAVE", "TECHNICOLOUR YAWN"] }
+  ],
+  [
+    { name: "Ways to say shut up", color: "yellow",
+      words: ["BELT UP", "PIPE DOWN", "ZIP IT", "SHUT YOUR GOB"] },
+    { name: "Slang for the mouth", color: "green",
+      words: ["GOB", "TRAP", "CHOPS", "KISSER"] },
+    { name: "Rude words for rubbish", color: "blue",
+      words: ["TRIPE", "BILGE", "ROT", "TWADDLE"] },
+    { name: "Slang for the nose", color: "purple",
+      words: ["SNOUT", "CONK", "BEAK", "HOOTER"] }
+  ],
+  [
+    { name: "Words for a telling-off", color: "yellow",
+      words: ["ROLLICKING", "BOLLOCKING", "DRESSING DOWN", "TICKING OFF"] },
+    { name: "Words for a fuss", color: "green",
+      words: ["PALAVER", "KERFUFFLE", "HULLABALOO", "SONG AND DANCE"] },
+    { name: "Words for a scrap", color: "blue",
+      words: ["BUST-UP", "SCRAP", "FISTICUFFS", "SCUFFLE"] },
+    { name: "Slang for kissing", color: "purple",
+      words: ["SNOG", "SMOOCH", "CANOODLE", "TONSIL TENNIS"] }
+  ],
+  [
+    { name: "Shakespeare comedies", color: "yellow",
+      words: ["TWELFTH NIGHT", "AS YOU LIKE IT", "MUCH ADO ABOUT NOTHING", "THE TAMING OF THE SHREW"] },
+    { name: "Shakespeare history plays", color: "green",
+      words: ["HENRY V", "RICHARD III", "KING JOHN", "EDWARD III"] },
+    { name: "Shakespeare tragedies", color: "blue",
+      words: ["ROMEO AND JULIET", "JULIUS CAESAR", "ANTONY AND CLEOPATRA", "TITUS ANDRONICUS"] },
+    { name: "Shakespeare late romances", color: "purple",
+      words: ["THE TEMPEST", "CYMBELINE", "PERICLES", "THE WINTER'S TALE"] }
+  ],
+  [
+    { name: "Hamlet characters", color: "yellow",
+      words: ["OPHELIA", "POLONIUS", "LAERTES", "HORATIO"] },
+    { name: "Macbeth characters", color: "green",
+      words: ["BANQUO", "MACDUFF", "DUNCAN", "LADY MACBETH"] },
+    { name: "Romeo and Juliet characters", color: "blue",
+      words: ["MERCUTIO", "TYBALT", "BENVOLIO", "FRIAR LAURENCE"] },
+    { name: "A Midsummer Night's Dream characters", color: "purple",
+      words: ["PUCK", "OBERON", "PETER QUINCE", "BOTTOM"] }
+  ],
+  [
+    { name: "Shakespearean villains", color: "yellow",
+      words: ["IAGO", "EDMUND", "DON JOHN", "SHYLOCK"] },
+    { name: "Comic Shakespeare characters", color: "green",
+      words: ["DOGBERRY", "FALSTAFF", "MALVOLIO", "SIR TOBY BELCH"] },
+    { name: "Shakespeare heroines who disguise themselves as men", color: "blue",
+      words: ["VIOLA", "ROSALIND", "PORTIA", "IMOGEN"] },
+    { name: "Shakespeare's fools", color: "purple",
+      words: ["FESTE", "TOUCHSTONE", "LAUNCE", "YORICK"] }
+  ],
+  [
+    { name: "Words coined by Shakespeare", color: "yellow",
+      words: ["ASSASSINATION", "BEDROOM", "LONELY", "EYEBALL"] },
+    { name: "Phrases from Shakespeare", color: "green",
+      words: ["BREAK THE ICE", "WILD GOOSE CHASE", "FOREGONE CONCLUSION", "HEART ON YOUR SLEEVE"] },
+    { name: "Famous Shakespeare lines", color: "blue",
+      words: ["TO BE OR NOT TO BE", "ALAS POOR YORICK", "OUT DAMNED SPOT", "ET TU BRUTE"] },
+    { name: "Shakespeare's life", color: "purple",
+      words: ["THE GLOBE", "STRATFORD", "HATHAWAY", "FIRST FOLIO"] }
+  ],
+  [
+    { name: "More Dickens novels", color: "yellow",
+      words: ["DAVID COPPERFIELD", "A TALE OF TWO CITIES", "NICHOLAS NICKLEBY", "LITTLE DORRIT"] },
+    { name: "A Christmas Carol characters", color: "green",
+      words: ["BOB CRATCHIT", "TINY TIM", "JACOB MARLEY", "FEZZIWIG"] },
+    { name: "Oliver Twist characters", color: "blue",
+      words: ["BILL SIKES", "NANCY", "ARTFUL DODGER", "MR BUMBLE"] },
+    { name: "Great Expectations characters", color: "purple",
+      words: ["PIP", "ESTELLA", "MAGWITCH", "JAGGERS"] }
+  ],
+  [
+    { name: "Dickens villains", color: "yellow",
+      words: ["URIAH HEEP", "DANIEL QUILP", "WACKFORD SQUEERS", "MR MURDSTONE"] },
+    { name: "Dickens protagonists", color: "green",
+      words: ["OLIVER", "PIP", "NICHOLAS", "DAVID"] },
+    { name: "Places in Dickens", color: "blue",
+      words: ["THE CIRCUMLOCUTION OFFICE", "FAGIN'S DEN", "THE OLD CURIOSITY SHOP", "BARNARD'S INN"] },
+    { name: "Dickens's life", color: "purple",
+      words: ["BOZ", "PORTSMOUTH", "MARSHALSEA", "ROCHESTER"] }
+  ],
+  [
+    { name: "The Pickwick Papers characters", color: "yellow",
+      words: ["SAM WELLER", "ALFRED JINGLE", "MR WINKLE", "AUGUSTUS SNODGRASS"] },
+    { name: "David Copperfield characters", color: "green",
+      words: ["DORA", "AGNES", "STEERFORTH", "BETSEY TROTWOOD"] },
+    { name: "Nicholas Nickleby characters", color: "blue",
+      words: ["SMIKE", "NEWMAN NOGGS", "MRS NICKLEBY", "MR CRUMMLES"] },
+    { name: "A Tale of Two Cities characters", color: "purple",
+      words: ["SYDNEY CARTON", "LUCIE MANETTE", "JERRY CRUNCHER", "MADAME DEFARGE"] }
+  ],
+  [
+    { name: "British mammals", color: "yellow",
+      words: ["BADGER", "FOX", "HEDGEHOG", "OTTER"] },
+    { name: "British birds of prey", color: "green",
+      words: ["KESTREL", "BUZZARD", "RED KITE", "SPARROWHAWK"] },
+    { name: "British reptiles and amphibians", color: "blue",
+      words: ["ADDER", "SLOW WORM", "NEWT", "NATTERJACK"] },
+    { name: "British butterflies", color: "purple",
+      words: ["PEACOCK", "RED ADMIRAL", "PAINTED LADY", "BRIMSTONE"] }
+  ],
+  [
+    { name: "British cattle breeds", color: "yellow",
+      words: ["HEREFORD", "ABERDEEN ANGUS", "HIGHLAND", "JERSEY"] },
+    { name: "British sheep breeds", color: "green",
+      words: ["HERDWICK", "SWALEDALE", "JACOB", "WELSH MOUNTAIN"] },
+    { name: "British pig breeds", color: "blue",
+      words: ["GLOUCESTER OLD SPOT", "SADDLEBACK", "TAMWORTH", "BERKSHIRE"] },
+    { name: "British horse and pony breeds", color: "purple",
+      words: ["SHETLAND", "CLYDESDALE", "SHIRE", "WELSH COB"] }
+  ],
+  [
+    { name: "Animal homes", color: "yellow",
+      words: ["SETT", "EARTH", "DREY", "HOLT"] },
+    { name: "Collective nouns", color: "green",
+      words: ["MURMURATION", "PARLIAMENT", "SKEIN", "CHARM"] },
+    { name: "Young animals", color: "blue",
+      words: ["LEVERET", "CYGNET", "ELVER", "SMOLT"] },
+    { name: "Male animals", color: "purple",
+      words: ["COB", "STAG", "DRAKE", "BOAR"] }
+  ],
+  [
+    { name: "British seabirds", color: "yellow",
+      words: ["PUFFIN", "GANNET", "ARCTIC TERN", "KITTIWAKE"] },
+    { name: "British shellfish", color: "green",
+      words: ["COCKLE", "WHELK", "LIMPET", "MUSSEL"] },
+    { name: "Sea mammals", color: "blue",
+      words: ["GREY SEAL", "PORPOISE", "DOLPHIN", "MINKE WHALE"] },
+    { name: "Garden insects", color: "purple",
+      words: ["LADYBIRD", "BUMBLEBEE", "EARWIG", "STAG BEETLE"] }
+  ],
+  [
+    { name: "Royal pub names", color: "yellow",
+      words: ["KING'S HEAD", "QUEEN'S ARMS", "PRINCE OF WALES", "DUKE OF WELLINGTON"] },
+    { name: "Pub names starting with a colour", color: "green",
+      words: ["BLACK HORSE", "WHITE SWAN", "GREEN MAN", "BLUE ANCHOR"] },
+    { name: "Pubs named after trades", color: "blue",
+      words: ["BAKERS ARMS", "JOLLY FARMER", "WOODMAN", "MALTSTERS"] },
+    { name: "Nautical pub names", color: "purple",
+      words: ["ANCHOR", "LORD NELSON", "MARINERS ARMS", "FISHERMAN'S REST"] }
+  ],
+  [
+    { name: "Pub chains", color: "yellow",
+      words: ["WETHERSPOONS", "GREENE KING", "ALL BAR ONE", "SLUG AND LETTUCE"] },
+    { name: "British breweries", color: "green",
+      words: ["ADNAMS", "FULLER'S", "THEAKSTON", "TIMOTHY TAYLOR"] },
+    { name: "Real ales", color: "blue",
+      words: ["LONDON PRIDE", "DOOM BAR", "BOMBARDIER", "OLD PECULIER"] },
+    { name: "Pub phrases", color: "purple",
+      words: ["LAST ORDERS", "LOCK-IN", "TIME GENTLEMEN", "TAP ROOM"] }
+  ],
+  [
+    { name: "Pubs named after monarchs and royals", color: "yellow",
+      words: ["KING WILLIAM IV", "QUEEN VICTORIA", "PRINCE ALBERT", "DUKE OF YORK"] },
+    { name: "Pubs named after battles", color: "green",
+      words: ["TRAFALGAR", "WATERLOO", "AGINCOURT", "BLENHEIM"] },
+    { name: "Pubs named after writers", color: "blue",
+      words: ["SHAKESPEARE", "DICKENS", "BYRON", "SAM JOHNSON"] },
+    { name: "Pubs named after plants", color: "purple",
+      words: ["ROSE AND CROWN", "HOLLY BUSH", "CHERRY TREE", "WHEATSHEAF"] }
+  ],
+  [
+    { name: "___ owl", color: "yellow",
+      words: ["BARN", "TAWNY", "LITTLE", "SHORT-EARED"] },
+    { name: "British ducks", color: "green",
+      words: ["MALLARD", "TEAL", "WIGEON", "PINTAIL"] },
+    { name: "British waders", color: "blue",
+      words: ["CURLEW", "LAPWING", "REDSHANK", "OYSTERCATCHER"] },
+    { name: "British crows", color: "purple",
+      words: ["MAGPIE", "JACKDAW", "ROOK", "JAY"] }
+  ],
+  [
+    { name: "___ tit", color: "yellow",
+      words: ["BLUE", "GREAT", "COAL", "MARSH"] },
+    { name: "Thrush family", color: "green",
+      words: ["REDWING", "MISTLE THRUSH", "BLACKBIRD", "FIELDFARE"] },
+    { name: "Woodland birds", color: "blue",
+      words: ["WOODPECKER", "NUTHATCH", "TREECREEPER", "GOLDCREST"] },
+    { name: "Summer visitors", color: "purple",
+      words: ["SWALLOW", "CUCKOO", "SWIFT", "HOUSE MARTIN"] }
+  ],
+  [
+    { name: "Birds that are also verbs", color: "yellow",
+      words: ["SWALLOW", "ROOK", "DUCK", "GROUSE"] },
+    { name: "Birds with a colour in the name", color: "green",
+      words: ["GOLDFINCH", "BLACKCAP", "REDSTART", "GREEN WOODPECKER"] },
+    { name: "Birds named after their call", color: "blue",
+      words: ["CUCKOO", "CHIFFCHAFF", "CURLEW", "PEEWIT"] },
+    { name: "Birds with a body part in the name", color: "purple",
+      words: ["REDSHANK", "WHITETHROAT", "SPOONBILL", "WRYNECK"] }
+  ],
+  [
+    { name: "Welsh rivers", color: "yellow",
+      words: ["WYE", "USK", "TAFF", "TEIFI"] },
+    { name: "Yorkshire rivers", color: "green",
+      words: ["AIRE", "CALDER", "WHARFE", "SWALE"] },
+    { name: "Northern Irish rivers", color: "blue",
+      words: ["BANN", "FOYLE", "LAGAN", "ERNE"] },
+    { name: "West Country rivers", color: "purple",
+      words: ["EXE", "TAMAR", "BRISTOL AVON", "FAL"] }
+  ],
+  [
+    { name: "Rivers through English cities", color: "yellow",
+      words: ["CAM", "TYNE", "WEAR", "OUSE"] },
+    { name: "Scottish rivers", color: "green",
+      words: ["FORTH", "TWEED", "ESK", "NITH"] },
+    { name: "East of England rivers", color: "blue",
+      words: ["WAVENEY", "NENE", "WELLAND", "LITTLE OUSE"] },
+    { name: "London's lost rivers", color: "purple",
+      words: ["FLEET", "TYBURN", "WALBROOK", "EFFRA"] }
+  ],
+  [
+    { name: "Rivers that are also ordinary words", color: "yellow",
+      words: ["WEAR", "DART", "TEST", "TAME"] },
+    { name: "Three-letter rivers", color: "green",
+      words: ["EXE", "WYE", "USK", "CAM"] },
+    { name: "Rivers whose names mean river or water", color: "blue",
+      words: ["AVON", "ESK", "OUSE", "DON"] },
+    { name: "Tributaries of the Thames", color: "purple",
+      words: ["KENNET", "CHERWELL", "WEY", "LEA"] }
+  ],
+  [
+    { name: "Shakespeare tragic heroes", color: "yellow",
+      words: ["HAMLET", "OTHELLO", "MACBETH", "KING LEAR"] },
+    { name: "Dickens orphans", color: "green",
+      words: ["OLIVER", "PIP", "LITTLE NELL", "ESTHER"] },
+    { name: "Shakespeare comic lovers", color: "blue",
+      words: ["ROSALIND", "ORLANDO", "BEATRICE", "BENEDICK"] },
+    { name: "Dickens eccentrics", color: "purple",
+      words: ["MICAWBER", "MISS HAVISHAM", "PICKWICK", "GRADGRIND"] }
+  ],
+  [
+    { name: "Shakespeare settings", color: "yellow",
+      words: ["VERONA", "VENICE", "ELSINORE", "ILLYRIA"] },
+    { name: "Dickens fictional towns", color: "green",
+      words: ["COKETOWN", "MUDFOG", "DINGLEY DELL", "EATANSWILL"] },
+    { name: "Lines from Shakespeare", color: "blue",
+      words: ["ALL THE WORLD'S A STAGE", "WHEREFORE ART THOU ROMEO", "THE QUALITY OF MERCY", "NOW IS THE WINTER OF OUR DISCONTENT"] },
+    { name: "Lines from Dickens", color: "purple",
+      words: ["BAH HUMBUG", "PLEASE SIR I WANT SOME MORE", "GOD BLESS US EVERY ONE", "IT WAS THE BEST OF TIMES"] }
+  ],
+  [
+    { name: "Shakespeare fathers", color: "yellow",
+      words: ["LEAR", "POLONIUS", "PROSPERO", "LORD CAPULET"] },
+    { name: "Shakespeare lovers", color: "green",
+      words: ["ROMEO", "JULIET", "ORLANDO", "FERDINAND"] },
+    { name: "Dickens lawyers", color: "blue",
+      words: ["JAGGERS", "TULKINGHORN", "WEMMICK", "SAMPSON BRASS"] },
+    { name: "Dickens schoolmasters", color: "purple",
+      words: ["SQUEERS", "GRADGRIND", "CREAKLE", "DR STRONG"] }
+  ],
+  [
+    { name: "Ealing comedies", color: "yellow",
+      words: ["THE LADYKILLERS", "PASSPORT TO PIMLICO", "WHISKY GALORE", "KIND HEARTS AND CORONETS"] },
+    { name: "Richard Curtis films", color: "green",
+      words: ["FOUR WEDDINGS AND A FUNERAL", "NOTTING HILL", "LOVE ACTUALLY", "ABOUT TIME"] },
+    { name: "Carry On ___", color: "blue",
+      words: ["CAMPING", "SCREAMING", "CLEO", "DOCTOR"] },
+    { name: "Gritty British dramas", color: "purple",
+      words: ["KES", "BILLY ELLIOT", "THE FULL MONTY", "TRAINSPOTTING"] }
+  ],
+  [
+    { name: "British film directors", color: "yellow",
+      words: ["HITCHCOCK", "LEAN", "LOACH", "BOYLE"] },
+    { name: "British acting dames and knights", color: "green",
+      words: ["DENCH", "MIRREN", "MCKELLEN", "HOPKINS"] },
+    { name: "Monty Python films", color: "blue",
+      words: ["LIFE OF BRIAN", "THE HOLY GRAIL", "THE MEANING OF LIFE", "AND NOW FOR SOMETHING COMPLETELY DIFFERENT"] },
+    { name: "British family musicals", color: "purple",
+      words: ["OLIVER!", "MARY POPPINS", "CHITTY CHITTY BANG BANG", "BEDKNOBS AND BROOMSTICKS"] }
+  ],
+  [
+    { name: "Films named after a place", color: "yellow",
+      words: ["NOTTING HILL", "BRIGHTON ROCK", "PADDINGTON", "DUNKIRK"] },
+    { name: "Films with a number in the title", color: "green",
+      words: ["THE 39 STEPS", "28 DAYS LATER", "THE THIRD MAN", "FOUR LIONS"] },
+    { name: "British war films", color: "blue",
+      words: ["1917", "THE DAMBUSTERS", "DARKEST HOUR", "THE BRIDGE ON THE RIVER KWAI"] },
+    { name: "Films with a colour in the title", color: "purple",
+      words: ["THE RED SHOES", "A CLOCKWORK ORANGE", "THE BLUE LAMP", "BLACK NARCISSUS"] }
+  ],
+  [
+    { name: "Rude ways to say drunk", color: "yellow",
+      words: ["PISSED", "SLOSHED", "TANKED", "OFF YOUR FACE"] },
+    { name: "Rude words for a mean person", color: "green",
+      words: ["TIGHTARSE", "SKINFLINT", "SCROOGE", "MISER"] },
+    { name: "Exclamations of shock", color: "blue",
+      words: ["BLOODY HELL", "GOOD GRIEF", "STONE ME", "CRIPES"] },
+    { name: "Rude words for a lazy person", color: "purple",
+      words: ["LAYABOUT", "SLACKER", "SKIVER", "SLOB"] }
+  ],
+  [
+    { name: "Slang for a beer belly", color: "yellow",
+      words: ["PAUNCH", "BEER BELLY", "SPARE TYRE", "MUFFIN TOP"] },
+    { name: "Slang for a lie", color: "green",
+      words: ["WHOPPER", "PORKIE", "FIB", "TALL STORY"] },
+    { name: "Insults for a thick person", color: "blue",
+      words: ["THICKO", "BONEHEAD", "NINCOMPOOP", "DIMWIT"] },
+    { name: "Rude words for a loudmouth", color: "purple",
+      words: ["BLABBERMOUTH", "LOUDMOUTH", "WINDBAG", "BIG MOUTH"] }
+  ],
+  [
+    { name: "Insults", color: "yellow",
+      words: ["TOSSPOT", "TWERP", "SILLY MOO", "GIT"] },
+    { name: "Garden words", color: "green",
+      words: ["SOD", "LEAF MOULD", "COMPOST", "MANURE"] },
+    { name: "Words for a mistake", color: "blue",
+      words: ["CLANGER", "BLUNDER", "BOOBOO", "BALLS-UP"] },
+    { name: "Coin toss words", color: "purple",
+      words: ["HEADS", "TAILS", "TOSS", "CALL"] }
+  ],
+  [
+    { name: "Punk bands", color: "yellow",
+      words: ["THE CLASH", "SEX PISTOLS", "THE DAMNED", "BUZZCOCKS"] },
+    { name: "New Romantic bands", color: "green",
+      words: ["DURAN DURAN", "SPANDAU BALLET", "CULTURE CLUB", "ULTRAVOX"] },
+    { name: "1960s British bands", color: "blue",
+      words: ["THE KINKS", "SMALL FACES", "HERMAN'S HERMITS", "THE ZOMBIES"] },
+    { name: "Manchester bands", color: "purple",
+      words: ["THE SMITHS", "JOY DIVISION", "THE STONE ROSES", "HAPPY MONDAYS"] }
+  ],
+  [
+    { name: "British female singers", color: "yellow",
+      words: ["ADELE", "DUA LIPA", "AMY WINEHOUSE", "KATE BUSH"] },
+    { name: "British male singers", color: "green",
+      words: ["ED SHEERAN", "HARRY STYLES", "ELTON JOHN", "DAVID BOWIE"] },
+    { name: "British pop duos", color: "blue",
+      words: ["WHAM!", "PET SHOP BOYS", "ERASURE", "EURYTHMICS"] },
+    { name: "Pop stars known by one name", color: "purple",
+      words: ["LULU", "SADE", "SANDIE", "DUSTY"] }
+  ],
+  [
+    { name: "Heavy metal bands", color: "yellow",
+      words: ["IRON MAIDEN", "JUDAS PRIEST", "MOTORHEAD", "SAXON"] },
+    { name: "Bands with a colour in the name", color: "green",
+      words: ["SIMPLY RED", "DEEP PURPLE", "BLACK SABBATH", "BLUE"] },
+    { name: "Prog rock bands", color: "blue",
+      words: ["PINK FLOYD", "GENESIS", "YES", "KING CRIMSON"] },
+    { name: "Liverpool bands", color: "purple",
+      words: ["ATOMIC KITTEN", "THE LA'S", "ECHO AND THE BUNNYMEN", "THE SEARCHERS"] }
+  ],
+  [
+    { name: "Bond films", color: "yellow",
+      words: ["SKYFALL", "GOLDFINGER", "THUNDERBALL", "MOONRAKER"] },
+    { name: "British rom-coms", color: "green",
+      words: ["BRIDGET JONES'S DIARY", "ONE DAY", "THE HOLIDAY", "ABOUT A BOY"] },
+    { name: "British crime capers", color: "blue",
+      words: ["THE ITALIAN JOB", "LOCK STOCK AND TWO SMOKING BARRELS", "SNATCH", "THE LONG GOOD FRIDAY"] },
+    { name: "British period films", color: "purple",
+      words: ["PRIDE AND PREJUDICE", "ATONEMENT", "THE FAVOURITE", "MRS BROWN"] }
+  ],
+  [
+    { name: "British film studios", color: "yellow",
+      words: ["PINEWOOD", "ELSTREE", "LEAVESDEN", "SHEPPERTON"] },
+    { name: "Best Picture Oscar winners", color: "green",
+      words: ["CHARIOTS OF FIRE", "GANDHI", "SLUMDOG MILLIONAIRE", "THE KING'S SPEECH"] },
+    { name: "Harry Potter characters", color: "blue",
+      words: ["HERMIONE", "DUMBLEDORE", "HAGRID", "SNAPE"] },
+    { name: "British film franchises", color: "purple",
+      words: ["HARRY POTTER", "JAMES BOND", "PADDINGTON", "WALLACE AND GROMIT"] }
+  ],
+  [
+    { name: "Films named after a person", color: "yellow",
+      words: ["GANDHI", "ALFIE", "MRS BROWN", "ELIZABETH"] },
+    { name: "Music biopics", color: "green",
+      words: ["CONTROL", "BOHEMIAN RHAPSODY", "ROCKETMAN", "BACKBEAT"] },
+    { name: "Films with a time in the title", color: "blue",
+      words: ["THE LONG GOOD FRIDAY", "ONE DAY", "MIDNIGHT EXPRESS", "SUNDAY BLOODY SUNDAY"] },
+    { name: "Danny Boyle films", color: "purple",
+      words: ["SUNSHINE", "127 HOURS", "YESTERDAY", "STEVE JOBS"] }
+  ],
+  [
+    { name: "Slang for food", color: "yellow",
+      words: ["GRUB", "NOSH", "SCRAN", "VITTLES"] },
+    { name: "Slang for home", color: "green",
+      words: ["GAFF", "PAD", "DIGS", "CRASH PAD"] },
+    { name: "Slang for cold weather", color: "blue",
+      words: ["BALTIC", "PARKY", "NIPPY", "BRASS MONKEYS"] },
+    { name: "Slang for steal", color: "purple",
+      words: ["NICK", "PINCH", "SWIPE", "HALF-INCH"] }
+  ],
+  [
+    { name: "Slang for a look", color: "yellow",
+      words: ["GANDER", "BUTCHER'S", "DEKKO", "SHUFTI"] },
+    { name: "Slang for children", color: "green",
+      words: ["NIPPERS", "SPROGS", "RUGRATS", "ANKLE BITERS"] },
+    { name: "Slang for a party", color: "blue",
+      words: ["BASH", "KNEES-UP", "DO", "SHINDIG"] },
+    { name: "Slang for leaving quickly", color: "purple",
+      words: ["SCARPER", "SKEDADDLE", "DO A RUNNER", "LEG IT"] }
+  ],
+  [
+    { name: "Slang for a car", color: "yellow",
+      words: ["MOTOR", "BANGER", "WHEELS", "JALOPY"] },
+    { name: "Slang for work", color: "green",
+      words: ["GRAFT", "GIG", "DAY JOB", "NINE TO FIVE"] },
+    { name: "Slang for sleep", color: "blue",
+      words: ["KIP", "SHUT-EYE", "FORTY WINKS", "DOSS"] },
+    { name: "Slang for studying", color: "purple",
+      words: ["SWOT", "CRAM", "MUG UP", "HIT THE BOOKS"] }
+  ],
+  [
+    { name: "Native British carnivores", color: "yellow",
+      words: ["WILDCAT", "PINE MARTEN", "STOAT", "WEASEL"] },
+    { name: "Native British rodents", color: "green",
+      words: ["DORMOUSE", "WATER VOLE", "HARVEST MOUSE", "RED SQUIRREL"] },
+    { name: "British bats", color: "blue",
+      words: ["PIPISTRELLE", "NOCTULE", "BARBASTELLE", "DAUBENTON'S"] },
+    { name: "Native freshwater fish", color: "purple",
+      words: ["BROWN TROUT", "GRAYLING", "ROACH", "PERCH"] }
+  ],
+  [
+    { name: "___ moth", color: "yellow",
+      words: ["EMPEROR", "GHOST", "HAWK", "TIGER"] },
+    { name: "___ spider", color: "green",
+      words: ["CRAB", "WOLF", "MONEY", "GARDEN"] },
+    { name: "British beetles", color: "blue",
+      words: ["DEVIL'S COACH HORSE", "GLOW-WORM", "DUNG BEETLE", "COCKCHAFER"] },
+    { name: "British dragonflies", color: "purple",
+      words: ["BROAD-BODIED CHASER", "BANDED DEMOISELLE", "EMPEROR DRAGONFLY", "SOUTHERN HAWKER"] }
+  ],
+  [
+    { name: "Names that contain another animal", color: "yellow",
+      words: ["HEDGEHOG", "BULLFINCH", "DOGFISH", "CATERPILLAR"] },
+    { name: "Pond life", color: "green",
+      words: ["WATER BOATMAN", "POND SKATER", "DIVING BEETLE", "DRAGONFLY NYMPH"] },
+    { name: "Scottish Highland wildlife", color: "blue",
+      words: ["GOLDEN EAGLE", "PTARMIGAN", "MOUNTAIN HARE", "CAPERCAILLIE"] },
+    { name: "Rockpool life", color: "purple",
+      words: ["HERMIT CRAB", "SEA ANEMONE", "BLENNY", "BARNACLE"] }
+  ],
+  [
+    { name: "Othello characters", color: "yellow",
+      words: ["DESDEMONA", "CASSIO", "EMILIA", "RODERIGO"] },
+    { name: "King Lear characters", color: "green",
+      words: ["GONERIL", "REGAN", "CORDELIA", "EARL OF KENT"] },
+    { name: "The Tempest characters", color: "blue",
+      words: ["ARIEL", "CALIBAN", "MIRANDA", "TRINCULO"] },
+    { name: "Twelfth Night characters", color: "purple",
+      words: ["OLIVIA", "ORSINO", "MARIA", "SIR ANDREW"] }
+  ],
+  [
+    { name: "Bleak House characters", color: "yellow",
+      words: ["LADY DEDLOCK", "INSPECTOR BUCKET", "MRS JELLYBY", "HAROLD SKIMPOLE"] },
+    { name: "Little Dorrit characters", color: "green",
+      words: ["ARTHUR CLENNAM", "MR MERDLE", "FLORA FINCHING", "RIGAUD"] },
+    { name: "Our Mutual Friend characters", color: "blue",
+      words: ["JOHN HARMON", "BELLA WILFER", "SILAS WEGG", "JENNY WREN"] },
+    { name: "Hard Times characters", color: "purple",
+      words: ["JOSIAH BOUNDERBY", "STEPHEN BLACKPOOL", "SISSY JUPE", "LOUISA"] }
+  ],
+  [
+    { name: "Dickens children", color: "yellow",
+      words: ["PAUL DOMBEY", "CHARLEY BATES", "LITTLE EM'LY", "TOMMY TRADDLES"] },
+    { name: "Shakespeare kings", color: "green",
+      words: ["BOLINGBROKE", "CLAUDIUS", "LEONTES", "POLIXENES"] },
+    { name: "Dickens servants", color: "blue",
+      words: ["PEGGOTTY", "MARK TAPLEY", "SLOPPY", "THE FAT BOY"] },
+    { name: "Shakespeare spirits and fairies", color: "purple",
+      words: ["HECATE", "PEASEBLOSSOM", "QUEEN MAB", "HERNE THE HUNTER"] }
+  ],
+  [
+    { name: "Hobbits", color: "yellow",
+      words: ["FRODO", "SAMWISE GAMGEE", "PIPPIN", "MERRY"] },
+    { name: "Elves of Middle-earth", color: "green",
+      words: ["LEGOLAS", "GALADRIEL", "ELROND", "ARWEN"] },
+    { name: "Lord of the Rings villains", color: "blue",
+      words: ["SAURON", "SARUMAN", "GRIMA WORMTONGUE", "WITCH-KING OF ANGMAR"] },
+    { name: "Men of Gondor and Rohan", color: "purple",
+      words: ["BOROMIR", "FARAMIR", "EOWYN", "KING THEODEN"] }
+  ],
+  [
+    { name: "The Weasley family", color: "yellow",
+      words: ["RON", "GINNY", "PERCY", "MOLLY"] },
+    { name: "Hogwarts teachers", color: "green",
+      words: ["MCGONAGALL", "FLITWICK", "SPROUT", "GILDEROY LOCKHART"] },
+    { name: "Death Eaters", color: "blue",
+      words: ["BELLATRIX", "LUCIUS MALFOY", "FENRIR GREYBACK", "WORMTAIL"] },
+    { name: "Harry Potter creatures", color: "purple",
+      words: ["DOBBY", "BUCKBEAK", "HEDWIG", "FAWKES"] }
+  ],
+  [
+    { name: "Prime ministers since 2000", color: "yellow",
+      words: ["DAVID CAMERON", "THERESA MAY", "LIZ TRUSS", "KEIR STARMER"] },
+    { name: "Chancellors since 2000", color: "green",
+      words: ["GEORGE OSBORNE", "ALISTAIR DARLING", "PHILIP HAMMOND", "KWASI KWARTENG"] },
+    { name: "Liberal Democrat leaders", color: "blue",
+      words: ["CHARLES KENNEDY", "MENZIES CAMPBELL", "NICK CLEGG", "JO SWINSON"] },
+    { name: "First Ministers of Scotland", color: "purple",
+      words: ["JACK MCCONNELL", "ALEX SALMOND", "NICOLA STURGEON", "HUMZA YOUSAF"] }
+  ],
+  [
+    { name: "Conservative leaders in opposition", color: "yellow",
+      words: ["WILLIAM HAGUE", "IAIN DUNCAN SMITH", "MICHAEL HOWARD", "KEMI BADENOCH"] },
+    { name: "Home Secretaries since 2000", color: "green",
+      words: ["DAVID BLUNKETT", "JACQUI SMITH", "AMBER RUDD", "PRITI PATEL"] },
+    { name: "Foreign Secretaries since 2000", color: "blue",
+      words: ["ROBIN COOK", "MARGARET BECKETT", "DAVID MILIBAND", "DOMINIC RAAB"] },
+    { name: "Speakers of the Commons", color: "purple",
+      words: ["BETTY BOOTHROYD", "MICHAEL MARTIN", "JOHN BERCOW", "LINDSAY HOYLE"] }
+  ],
+  [
+    { name: "Metro mayors", color: "yellow",
+      words: ["ANDY STREET", "STEVE ROTHERAM", "BEN HOUCHEN", "TRACY BRABIN"] },
+    { name: "First Ministers of Wales", color: "green",
+      words: ["RHODRI MORGAN", "CARWYN JONES", "MARK DRAKEFORD", "VAUGHAN GETHING"] },
+    { name: "First Ministers of Northern Ireland", color: "blue",
+      words: ["DAVID TRIMBLE", "IAN PAISLEY", "PETER ROBINSON", "ARLENE FOSTER"] },
+    { name: "Green Party leaders", color: "purple",
+      words: ["CAROLINE LUCAS", "NATALIE BENNETT", "SIAN BERRY", "CARLA DENYER"] }
+  ],
+  [
+    { name: "Only Fools and Horses characters", color: "yellow",
+      words: ["DEL BOY", "RODNEY", "TRIGGER", "BOYCIE"] },
+    { name: "Blackadder characters", color: "green",
+      words: ["BALDRICK", "QUEENIE", "MELCHETT", "CAPTAIN DARLING"] },
+    { name: "Fawlty Towers characters", color: "blue",
+      words: ["BASIL", "SYBIL", "MANUEL", "POLLY"] },
+    { name: "The Office characters", color: "purple",
+      words: ["DAVID BRENT", "GARETH KEENAN", "TIM CANTERBURY", "DAWN TINSLEY"] }
+  ],
+  [
+    { name: "Nature presenters", color: "yellow",
+      words: ["ATTENBOROUGH", "PACKHAM", "HUMBLE", "BACKSHALL"] },
+    { name: "Quiz show hosts", color: "green",
+      words: ["WALSH", "ROBINSON", "GASCOIGNE", "PAXMAN"] },
+    { name: "Chat show hosts", color: "blue",
+      words: ["NORTON", "PARKINSON", "ROSS", "O'GRADY"] },
+    { name: "Blue Peter presenters", color: "purple",
+      words: ["SINGLETON", "NOAKES", "PURVES", "HUQ"] }
+  ],
+  [
+    { name: "Doctor Who companions", color: "yellow",
+      words: ["ROSE TYLER", "DONNA NOBLE", "AMY POND", "CLARA OSWALD"] },
+    { name: "Coronation Street characters", color: "green",
+      words: ["KEN BARLOW", "RITA", "HILDA OGDEN", "ROY CROPPER"] },
+    { name: "EastEnders characters", color: "blue",
+      words: ["DOT COTTON", "PHIL MITCHELL", "PEGGY", "IAN BEALE"] },
+    { name: "Newsreaders", color: "purple",
+      words: ["MCDONALD", "RIPPON", "BRUCE", "SNOW"] }
+  ],
+  [
+    { name: "British sitcoms", color: "yellow",
+      words: ["PEEP SHOW", "THE IT CROWD", "GAVIN AND STACEY", "RED DWARF"] },
+    { name: "British crime dramas", color: "green",
+      words: ["LINE OF DUTY", "BROADCHURCH", "HAPPY VALLEY", "LUTHER"] },
+    { name: "British period dramas", color: "blue",
+      words: ["DOWNTON ABBEY", "PEAKY BLINDERS", "POLDARK", "CALL THE MIDWIFE"] },
+    { name: "Panel shows", color: "purple",
+      words: ["HAVE I GOT NEWS FOR YOU", "QI", "WOULD I LIE TO YOU", "MOCK THE WEEK"] }
+  ],
+  [
+    { name: "2000s indie bands", color: "yellow",
+      words: ["ARCTIC MONKEYS", "KAISER CHIEFS", "FRANZ FERDINAND", "THE LIBERTINES"] },
+    { name: "Pop bands since 2000", color: "green",
+      words: ["BUSTED", "MCFLY", "THE SATURDAYS", "THE WANTED"] },
+    { name: "Female singers since 2000", color: "blue",
+      words: ["LILY ALLEN", "DUFFY", "PALOMA FAITH", "ELLIE GOULDING"] },
+    { name: "Male singers since 2000", color: "purple",
+      words: ["JAMES BLUNT", "LEWIS CAPALDI", "GEORGE EZRA", "OLLY MURS"] }
+  ],
+  [
+    { name: "UK rappers", color: "yellow",
+      words: ["CENTRAL CEE", "LITTLE SIMZ", "AJ TRACEY", "KANO"] },
+    { name: "Big-selling 2000s rock bands", color: "green",
+      words: ["COLDPLAY", "MUSE", "KEANE", "SNOW PATROL"] },
+    { name: "Mercury Prize-winning bands", color: "blue",
+      words: ["ALT-J", "THE XX", "WOLF ALICE", "YOUNG FATHERS"] },
+    { name: "X Factor winning singers", color: "purple",
+      words: ["LEONA LEWIS", "ALEXANDRA BURKE", "SHAYNE WARD", "MATT CARDLE"] }
+  ],
+  [
+    { name: "Sound like letters", color: "yellow",
+      words: ["QUEUE", "EWE", "WHY", "SEA"] },
+    { name: "Sound like numbers", color: "green",
+      words: ["WON", "TOO", "FORE", "SICKS"] },
+    { name: "Hide an animal", color: "blue",
+      words: ["SCATTER", "MADE ERRORS", "PIGMENT", "COWARDICE"] },
+    { name: "Begin with a vehicle", color: "purple",
+      words: ["CARDIGAN", "BUSINESS", "VANILLA", "CABARET"] }
+  ],
+  [
+    { name: "Sound like body parts", color: "yellow",
+      words: ["KNOWS", "HARE", "HEAL", "AYE"] },
+    { name: "Sound like British places", color: "green",
+      words: ["WAILS", "CUE", "WOOSTER", "LESTER"] },
+    { name: "Hide a British river", color: "blue",
+      words: ["CAMERA", "MUSKET", "STAYING", "INDEED"] },
+    { name: "End with a tree", color: "purple",
+      words: ["SMASH", "OVERWHELM", "CLOAK", "PORCUPINE"] }
+  ],
+  [
+    { name: "Sound like British birds", color: "yellow",
+      words: ["TURN", "NOT", "ROUGH", "ORC"] },
+    { name: "Hide a colour", color: "green",
+      words: ["HATRED", "STANDARD", "MARIGOLD", "STEAL"] },
+    { name: "Begin with a weapon", color: "blue",
+      words: ["BOWLER", "PIKELET", "MACERATE", "SPEARMINT"] },
+    { name: "End with a fish", color: "purple",
+      words: ["STARLING", "SHAKE", "WHEEL", "ARRAY"] }
+  ],
+  [
+    { name: "Classic family board games", color: "yellow",
+      words: ["LUDO", "SNAKES AND LADDERS", "DRAUGHTS", "BACKGAMMON"] },
+    { name: "Chess pieces", color: "green",
+      words: ["CASTLE", "BISHOP", "KNIGHT", "PAWN"] },
+    { name: "Things in a Scrabble box", color: "blue",
+      words: ["RACK", "TILE BAG", "BLANK", "TRIPLE WORD SCORE"] },
+    { name: "Party board games", color: "purple",
+      words: ["ARTICULATE", "PICTIONARY", "TRIVIAL PURSUIT", "BALDERDASH"] }
+  ],
+  [
+    { name: "Children's board games", color: "yellow",
+      words: ["BUCKAROO", "KERPLUNK", "MOUSE TRAP", "GUESS WHO"] },
+    { name: "Old pub games", color: "green",
+      words: ["DOMINOES", "CRIBBAGE", "SHOVE HA'PENNY", "NINE MEN'S MORRIS"] },
+    { name: "Chess terms", color: "blue",
+      words: ["CHECKMATE", "CASTLING", "EN PASSANT", "STALEMATE"] },
+    { name: "Spaces on a UK Monopoly board", color: "purple",
+      words: ["FREE PARKING", "GO TO JAIL", "COMMUNITY CHEST", "SUPER TAX"] }
+  ],
+  [
+    { name: "Native British trees", color: "yellow",
+      words: ["OAK", "ROWAN", "HORNBEAM", "SILVER BIRCH"] },
+    { name: "Woodland wild flowers", color: "green",
+      words: ["BLUEBELL", "WOOD ANEMONE", "WILD GARLIC", "FOXGLOVE"] },
+    { name: "UK national emblems", color: "blue",
+      words: ["ROSE", "THISTLE", "LEEK", "SHAMROCK"] },
+    { name: "Climbing plants", color: "purple",
+      words: ["IVY", "CLEMATIS", "WISTERIA", "HONEYSUCKLE"] }
+  ],
+  [
+    { name: "Trees with edible fruit or nuts", color: "yellow",
+      words: ["HAZEL", "SWEET CHESTNUT", "WILD CHERRY", "CRAB APPLE"] },
+    { name: "Evergreen trees", color: "green",
+      words: ["YEW", "HOLLY", "SCOTS PINE", "MONKEY PUZZLE"] },
+    { name: "Riverside trees", color: "blue",
+      words: ["WILLOW", "ALDER", "BLACK POPLAR", "ASPEN"] },
+    { name: "Meadow flowers", color: "purple",
+      words: ["BUTTERCUP", "OXEYE DAISY", "COWSLIP", "RED CLOVER"] }
+  ],
+  [
+    { name: "Crime writers", color: "yellow",
+      words: ["AGATHA CHRISTIE", "P D JAMES", "IAN RANKIN", "RUTH RENDELL"] },
+    { name: "Children's authors", color: "green",
+      words: ["ENID BLYTON", "JACQUELINE WILSON", "MICHAEL MORPURGO", "JULIA DONALDSON"] },
+    { name: "Victorian novelists", color: "blue",
+      words: ["THOMAS HARDY", "GEORGE ELIOT", "ANTHONY TROLLOPE", "ELIZABETH GASKELL"] },
+    { name: "Science fiction writers", color: "purple",
+      words: ["ARTHUR C CLARKE", "JOHN WYNDHAM", "DOUGLAS ADAMS", "IAIN M BANKS"] }
+  ],
+  [
+    { name: "Booker Prize winners", color: "yellow",
+      words: ["SALMAN RUSHDIE", "IAN MCEWAN", "HILARY MANTEL", "KAZUO ISHIGURO"] },
+    { name: "Romantic poets", color: "green",
+      words: ["KEATS", "SHELLEY", "COLERIDGE", "BLAKE"] },
+    { name: "Spy novelists", color: "blue",
+      words: ["JOHN LE CARRE", "IAN FLEMING", "LEN DEIGHTON", "FREDERICK FORSYTH"] },
+    { name: "Novelists of the 1920s and 30s", color: "purple",
+      words: ["VIRGINIA WOOLF", "E M FORSTER", "EVELYN WAUGH", "D H LAWRENCE"] }
+  ],
+  [
+    { name: "Edible wild fungi", color: "yellow",
+      words: ["CHANTERELLE", "PENNY BUN", "CHICKEN OF THE WOODS", "GIANT PUFFBALL"] },
+    { name: "Deadly fungi", color: "green",
+      words: ["DEATH CAP", "DESTROYING ANGEL", "FLY AGARIC", "FUNERAL BELL"] },
+    { name: "Strange-looking fungi", color: "blue",
+      words: ["DEAD MAN'S FINGERS", "KING ALFRED'S CAKES", "STINKHORN", "EARTHSTAR"] },
+    { name: "Parts of a mushroom", color: "purple",
+      words: ["GILLS", "STIPE", "VOLVA", "MYCELIUM"] }
+  ],
+  [
+    { name: "British fizzy drinks", color: "yellow",
+      words: ["IRN-BRU", "TANGO", "VIMTO", "LUCOZADE"] },
+    { name: "Squash and cordial brands", color: "green",
+      words: ["RIBENA", "ROBINSONS", "BELVOIR", "BOTTLEGREEN"] },
+    { name: "Old-fashioned pop", color: "blue",
+      words: ["DANDELION AND BURDOCK", "CREAM SODA", "SARSAPARILLA", "CHERRYADE"] },
+    { name: "Mixers", color: "purple",
+      words: ["TONIC", "BITTER LEMON", "GINGER ALE", "SODA WATER"] }
+  ],
+  [
+    { name: "Cider brands", color: "yellow",
+      words: ["STRONGBOW", "THATCHERS", "BULMERS", "WESTONS"] },
+    { name: "Pub mixes", color: "green",
+      words: ["SNAKEBITE", "SHANDY", "LAGER TOP", "PORT AND LEMON"] },
+    { name: "British liqueurs and spirits", color: "blue",
+      words: ["DRAMBUIE", "PIMM'S", "STONE'S GINGER WINE", "LAMB'S NAVY RUM"] },
+    { name: "Country drinks", color: "purple",
+      words: ["PERRY", "SCRUMPY", "SLOE GIN", "ELDERBERRY WINE"] }
+  ],
+  [
+    { name: "___ sauce (with a roast)", color: "yellow",
+      words: ["BREAD", "MINT", "PARSLEY", "CUMBERLAND"] },
+    { name: "Pickles and chutneys", color: "green",
+      words: ["PICCALILLI", "BRANSTON", "PICKLED WALNUTS", "MANGO CHUTNEY"] },
+    { name: "Chip shop condiments", color: "blue",
+      words: ["MALT VINEGAR", "SALAD CREAM", "KETCHUP", "CURRY SAUCE"] },
+    { name: "Sauce and condiment brands", color: "purple",
+      words: ["LEA AND PERRINS", "SHARWOOD'S", "DADDIES", "PATAK'S"] }
+  ],
+  [
+    { name: "Everyday biscuits", color: "yellow",
+      words: ["JAMMIE DODGER", "RICH TEA", "PINK WAFER", "FIG ROLL"] },
+    { name: "Chocolate biscuit bars", color: "green",
+      words: ["PENGUIN", "CLUB", "BLUE RIBAND", "TUNNOCK'S TEACAKE"] },
+    { name: "Regional biscuits", color: "blue",
+      words: ["SHREWSBURY", "ABERNETHY", "CORNISH FAIRING", "GRASMERE GINGERBREAD"] },
+    { name: "Biscuits for cheese", color: "purple",
+      words: ["CREAM CRACKER", "OATCAKE", "WATER BISCUIT", "BATH OLIVER"] }
+  ],
+  [
+    { name: "Pick 'n' mix", color: "yellow",
+      words: ["FOAM SHRIMPS", "WHITE MICE", "JELLY BABIES", "FIZZY COLA BOTTLES"] },
+    { name: "Boiled sweets", color: "green",
+      words: ["SHERBET LEMON", "BARLEY SUGAR", "ACID DROP", "KOLA KUBE"] },
+    { name: "Chewy sweets", color: "blue",
+      words: ["BLACK JACK", "OPAL FRUITS", "CHEWITS", "WHAM BAR"] },
+    { name: "Christmas chocolate tins and boxes", color: "purple",
+      words: ["QUALITY STREET", "ROSES", "MILK TRAY", "HEROES"] }
+  ],
+  [
+    { name: "Footballers", color: "yellow",
+      words: ["BECKHAM", "GERRARD", "ROONEY", "KANE"] },
+    { name: "Tennis players", color: "green",
+      words: ["MURRAY", "RADUCANU", "WADE", "HENMAN"] },
+    { name: "Formula One drivers", color: "blue",
+      words: ["HAMILTON", "BUTTON", "MANSELL", "STEWART"] },
+    { name: "Athletes", color: "purple",
+      words: ["FARAH", "ENNIS-HILL", "COE", "RADCLIFFE"] }
+  ],
+  [
+    { name: "Cyclists", color: "yellow",
+      words: ["WIGGINS", "HOY", "KENNY", "CAVENDISH"] },
+    { name: "Boxers", color: "green",
+      words: ["JOSHUA", "FURY", "BRUNO", "CALZAGHE"] },
+    { name: "Snooker players", color: "blue",
+      words: ["O'SULLIVAN", "HENDRY", "DAVIS", "HIGGINS"] },
+    { name: "Golfers", color: "purple",
+      words: ["FALDO", "MCILROY", "LYLE", "JACKLIN"] }
+  ],
+  [
+    { name: "Government departments", color: "yellow",
+      words: ["DWP", "DEFRA", "FCDO", "DHSC"] },
+    { name: "Former government departments", color: "green",
+      words: ["MAFF", "DTI", "DFID", "BEIS"] },
+    { name: "Government agencies", color: "blue",
+      words: ["DVLA", "MET OFFICE", "COMPANIES HOUSE", "ROYAL MINT"] },
+    { name: "Watchdogs and regulators", color: "purple",
+      words: ["OFCOM", "FCA", "CQC", "CAA"] }
+  ]
+];
+
+let puzzleDeck = [];
+
+function pickPuzzleIndex(){
+  if(puzzleDeck.length === 0){
+    PUZZLES.forEach((_, i) => puzzleDeck.push(i));
+    shuffleArray(puzzleDeck);
+  }
+  return puzzleDeck.pop();
+}
+
+const STOP_WORDS = new Set(['with','from','that','words','british','european','english','famous','continental','start','begin','hide','also','named','after','share','name','things','common','traditional','iconic','their','still','used']);
+
+function nameTokens(name){
+  return (name.toLowerCase().match(/[a-z']+/g) || [])
+    .filter(t => t.length > 3 && !STOP_WORDS.has(t))
+    .map(t => t.replace(/'s$/, '').replace(/s$/, ''));
+}
+
+function domainOf(name){
+  const n = name.toLowerCase();
+  const rules = [
+    ['wordplay', /sound like|start with|begin with|end with|end in|hide |___|named after|everyday words|surname|sharing a name|share a name|ending in|on sea/],
+    ['sport', /weapons|football|formula one|athlete|cyclist|boxer|rugby|golf|tennis|snooker|darts|boxing|athletics|racecourse|horse racing|wimbledon|stadium|olympic|racing|fielding/],
+    ['music', /singers|pop duos|pop stars|composer|opera|symphony|ballet|band|eurovision|grime|festival|instrument|music|beatles|britpop|spice girls|take that|westlife|one direction|proms|gilbert|vivaldi/],
+    ['literature', /novel|dickens|christmas carol|oliver twist|great expectations|pickwick|copperfield|nickleby|two cities|austen|shakespeare|bront|poet|author|playwright|pooh|potter|dahl|hogwarts|detective|animal farm/],
+    ['fashion', /designer|fashion|couturier|shoe|handbag|supermodel|fabric|tailor|retailer|heritage brand|high street/],
+    ['transport', /tube lines|airline|train|car maker|termini|railway/],
+    ['food', /pub chain|real ale|brewer|cheese|dish|pasta|beer|lager|gin brand|whisky|tea brand|cup of tea|biscuit|pudding|chocolate|crisp|sweet|bakes|pastr|dessert|sausage|food|treat|condiment|supermarket|sauce|full english/],
+    ['language', /mean person|lazy person|exclamations|beer belly|slang for a lie|thick person|loudmouth|insults|words for a mistake|words from|slang|telling-off|ways to say|archaic|old words|old ways|meanings|once meant|rhym|swear|oath|insult|gesture|fart|rude|words in english|phrases|exclamation|languages|welsh words|scottish words|northern english words|ways to say|loanword|german words|nordic words/],
+    ['history', /prime minister|royal houses|battle|henry viii|explorer|scientist|engineer/],
+    ['tv', /bond films|rom-coms|capers|film studios|oscar|franchises|biopics|boyle|crime dramas|comedies|reality|period dramas|presenters|talent|panel shows|sci-fi|children's tv|sketch|dramas named|film|directors|musical|python|carry on|ealing|dames|soap|quiz|doctor who|bake off|panto|sitcom|christmas|bonfire|easter|cluedo|monopoly token/],
+    ['money', /coin|bank|department store/],
+    ['places', /cities|towns|islands|river|counties|parks|mountain|national park|capital|borough|bridge|castle|seaside|lake|seas|volcano|landmark|station|channel|cornish|yorkshire|northern irish|alpine|canals|monopoly|currenc|royal|houses|residences/]
+  ];
+  for(const [d, re] of rules){ if(re.test(n)) return d; }
+  return 'misc';
+}
+
+const POOL = [];
+const TILE_CATS = new Map();
+PUZZLES.forEach((pz, i) => {
+  pz.forEach(c => {
+    const entry = {
+      name: c.name, color: c.color, words: c.words, puzzle: i,
+      domain: domainOf(c.name), tokens: nameTokens(c.name)
+    };
+    POOL.push(entry);
+    c.words.forEach(w => {
+      if(!TILE_CATS.has(w)) TILE_CATS.set(w, []);
+      TILE_CATS.get(w).push(entry);
+    });
+  });
+});
+
+function buildMixedBoard(level){
+  const colours = ['yellow', 'green', 'blue', 'purple'];
+  for(let attempt = 0; attempt < 800; attempt++){
+    const chosen = colours.map((col, k) => {
+      const cands = POOL.filter(c => c.color === col);
+      return cands[Math.floor(Math.random() * cands.length)];
+    });
+    if(new Set(chosen.map(c => c.puzzle)).size < 4) continue;
+    const dc = {};
+    chosen.forEach(c => { dc[c.domain] = (dc[c.domain] || 0) + 1; });
+    const cap = level >= 1 ? 2 : 1;
+    if(Object.entries(dc).some(([d, n]) => d === 'wordplay' ? n > 2 : n > cap)) continue;
+    if(level === 2 && !dc.wordplay) continue;
+    if(!dc.wordplay && Math.random() < 0.7) continue;
+    if(level >= 1 && !Object.entries(dc).some(([d, n]) => d !== 'wordplay' && n === 2) && Math.random() < 0.75) continue;
+    const allWords = chosen.flatMap(c => c.words);
+    if(new Set(allWords).size < 16) continue;
+    let clash = false;
+    for(let a = 0; a < 4 && !clash; a++){
+      for(let b = a + 1; b < 4 && !clash; b++){
+        if(chosen[a].tokens.some(t => chosen[b].tokens.includes(t))) clash = true;
+      }
+    }
+    if(clash) continue;
+    for(const A of chosen){
+      for(const w of A.words){
+        for(const B of (TILE_CATS.get(w) || [])){
+          if(B === A) continue;
+          if(chosen.some(C => C !== A && (C.domain === B.domain || C.tokens.some(t => B.tokens.includes(t))))) clash = true;
+        }
+      }
+    }
+    if(clash) continue;
+    return chosen.map(c => ({ name: c.name, color: c.color, words: c.words }));
+  }
+  return null;
+}
+
+let puzzleIndex = 0;
+let mixMode = true;
+let currentBoard = null;
+let boardLabel = '';
+let CATEGORIES = [];
+
+const DEVIOUS = [37, 38, 39, 48, 49, 50, 51, 52, 53, 81, 84, 90, 93, 96, 99, 108, 122];
+let deviousDeck = [];
+function pickDeviousIndex(){
+  if(deviousDeck.length === 0){
+    DEVIOUS.forEach(i => deviousDeck.push(i));
+    shuffleArray(deviousDeck);
+  }
+  return deviousDeck.pop();
+}
+
+function newBoard(){
+  if(mixMode && level >= 1 && Math.random() < (level === 2 ? 0.7 : 0.45)){
+    puzzleIndex = pickDeviousIndex();
+    currentBoard = PUZZLES[puzzleIndex];
+    boardLabel = 'Devious board';
+    return;
+  }
+  if(mixMode){
+    const b = buildMixedBoard(level);
+    if(b){
+      currentBoard = b;
+      boardLabel = 'Mixed board';
+      return;
+    }
+  }
+  puzzleIndex = pickPuzzleIndex();
+  currentBoard = PUZZLES[puzzleIndex];
+  boardLabel = 'No. ' + (puzzleIndex + 1);
+}
+const MISTAKES_BY_LEVEL = [4, 4, 4];
+const LEVEL_HINTS = [
+  '4 mistakes, with “one away” hints',
+  '4 mistakes, “one away” hints, groups from similar themes',
+  '4 mistakes, “one away” hints, tiles reshuffle after every mistake, trickiest boards'
+];
+let level = 1;
+let hardMode = true;
+let maxMistakes = 3;
+
+let tiles = [];
+let selected = [];
+let solved = [];
+let mistakes = 0;
+let gameOver = false;
+let pastGuesses = new Set();
+
+function init(){
+  CATEGORIES = currentBoard;
+  hardMode = level >= 1;
+  maxMistakes = MISTAKES_BY_LEVEL[level];
+  tiles = [];
+  CATEGORIES.forEach(cat => {
+    cat.words.forEach(w => tiles.push({ word: w, categoryName: cat.name, color: cat.color }));
+  });
+  shuffleArray(tiles);
+  selected = [];
+  solved = [];
+  mistakes = 0;
+  gameOver = false;
+  pastGuesses = new Set();
+  document.getElementById('end-panel').style.display = 'none';
+  document.getElementById('puzzle-no').textContent = boardLabel;
+  setMessage('');
+  renderPips();
+  renderSolvedRows();
+  renderGrid();
+  updateSubmitState();
+}
+
+function shuffleArray(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  tiles.forEach(tile => {
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.textContent = tile.word;
+    if(tile.word.length >= 16) el.classList.add('xlong');
+    else if(tile.word.length >= 11) el.classList.add('long');
+    if(selected.includes(tile.word)) el.classList.add('selected');
+    el.addEventListener('click', () => onTileClick(tile.word));
+    grid.appendChild(el);
+  });
+}
+
+function renderPips(){
+  const pips = document.getElementById('pips');
+  pips.innerHTML = '';
+  for(let i = 0; i < maxMistakes; i++){
+    const p = document.createElement('div');
+    p.className = 'pip' + (i < mistakes ? ' used' : '');
+    pips.appendChild(p);
+  }
+}
+
+function renderSolvedRows(){
+  const container = document.getElementById('solved-rows');
+  container.innerHTML = '';
+  solved.forEach(cat => {
+    const row = document.createElement('div');
+    row.className = 'solved-row';
+    row.style.background = `var(--${cat.color}-fill)`;
+    row.style.color = `var(--${cat.color}-text)`;
+    row.innerHTML = `<div class="cat-name">${cat.name}</div><div class="cat-items">${cat.words.join(' · ')}</div>`;
+    container.appendChild(row);
+  });
+}
+
+function onTileClick(word){
+  if(gameOver) return;
+  const idx = selected.indexOf(word);
+  if(idx > -1){
+    selected.splice(idx, 1);
+  } else {
+    if(selected.length >= 4) return;
+    selected.push(word);
+  }
+  setMessage('');
+  renderGrid();
+  updateSubmitState();
+}
+
+function updateSubmitState(){
+  document.getElementById('submit-btn').disabled = selected.length !== 4 || gameOver;
+}
+
+function setMessage(msg){
+  document.getElementById('message').textContent = msg || '\u00A0';
+}
+
+function submitGuess(){
+  if(selected.length !== 4 || gameOver) return;
+  const guessKey = [...selected].sort().join('|');
+  if(pastGuesses.has(guessKey)){
+    setMessage('Already Guessed');
+    return;
+  }
+  pastGuesses.add(guessKey);
+  const selectedTiles = tiles.filter(t => selected.includes(t.word));
+  const catNames = selectedTiles.map(t => t.categoryName);
+  const allSame = catNames.every(c => c === catNames[0]);
+
+  if(allSame){
+    const cat = CATEGORIES.find(c => c.name === catNames[0]);
+    solved.push(cat);
+    tiles = tiles.filter(t => !selected.includes(t.word));
+    selected = [];
+    setMessage('Nice one — sorted.');
+    renderSolvedRows();
+    renderGrid();
+    updateSubmitState();
+    if(solved.length === CATEGORIES.length) endGame(true);
+    return;
+  }
+
+  const counts = {};
+  catNames.forEach(c => counts[c] = (counts[c] || 0) + 1);
+  const maxCount = Math.max(...Object.values(counts));
+
+  mistakes++;
+  renderPips();
+  shakeSelected();
+
+  if(maxCount === 3){
+    setMessage('One Away');
+  } else {
+    setMessage('Not quite. Have another go.');
+  }
+
+  if(mistakes >= maxMistakes){
+    endGame(false);
+  } else if(level === 2){
+    setTimeout(() => { if(!gameOver){ shuffleArray(tiles); renderGrid(); } }, 450);
+  }
+}
+
+function shakeSelected(){
+  const grid = document.getElementById('grid');
+  [...grid.children].forEach(el => {
+    if(selected.includes(el.textContent)) el.classList.add('shake');
+  });
+  setTimeout(() => {
+    [...grid.children].forEach(el => el.classList.remove('shake'));
+  }, 400);
+}
+
+function endGame(won){
+  gameOver = true;
+  document.getElementById('submit-btn').disabled = true;
+
+  if(!won){
+    CATEGORIES.forEach(cat => {
+      if(!solved.includes(cat)) solved.push(cat);
+    });
+    tiles = [];
+    selected = [];
+    renderSolvedRows();
+    renderGrid();
+    setMessage('');
+  }
+
+  document.getElementById('end-panel').style.display = 'block';
+  document.getElementById('end-title').textContent = won ? 'Spot on!' : 'That\u2019s your lot';
+  document.getElementById('end-subtitle').textContent = won
+    ? `Solved with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.`
+    : 'The full board is above — have a look before you go again.';
+}
+
+document.getElementById('submit-btn').addEventListener('click', submitGuess);
+document.getElementById('deselect-btn').addEventListener('click', () => {
+  if(gameOver) return;
+  selected = [];
+  setMessage('');
+  renderGrid();
+  updateSubmitState();
+});
+document.getElementById('shuffle-btn').addEventListener('click', () => {
+  if(gameOver) return;
+  shuffleArray(tiles);
+  setMessage('');
+  renderGrid();
+});
+document.getElementById('play-again-btn').addEventListener('click', () => {
+  newBoard();
+  init();
+});
+document.getElementById('mix-toggle').addEventListener('change', e => {
+  mixMode = e.target.checked;
+  newBoard();
+  init();
+});
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+newBoard();
+init();
+
+(function(){
+  const root = document.documentElement, btn = document.getElementById('theme-toggle');
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let saved = null;
+  try { saved = localStorage.getItem('connexions-theme'); } catch(e){}
+  function current(){ return root.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light'); }
+  function apply(t){ if(t) root.setAttribute('data-theme', t); btn.textContent = current() === 'dark' ? 'Light' : 'Dark'; }
+  apply(saved === 'dark' || saved === 'light' ? saved : null);
+  btn.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem('connexions-theme', next); } catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
