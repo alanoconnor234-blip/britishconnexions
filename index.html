@@ -308,7 +308,8 @@
   body.start h1{ font-size:48px; }
   body.start h1::after{ width:140px; height:11px; margin-top:10px; }
   body.start .subhead{ font-size:16px; margin-top:8px; }
-  body.start #start-panel{ display:flex; justify-content:center; margin-top:34px; }
+  body.start #start-panel{ display:flex; flex-direction:column; align-items:center; margin-top:34px; }
+  #start-panel footer{ max-width:300px; line-height:1.5; }
   #play-btn{ font-size:16px; letter-spacing:0.12em; padding:14px 52px; min-height:48px; }
   @media (max-width: 420px){ body.start h1{ font-size:36px; } }
 </style>
@@ -323,6 +324,7 @@
 
   <div id="start-panel">
     <button id="play-btn" class="primary" type="button">Play</button>
+    <footer>Not affiliated with the New York Times. A homemade British word puzzle.</footer>
   </div>
 
   <div class="mode-row">
@@ -354,7 +356,6 @@
     <button id="play-again-btn">Next puzzle</button>
   </div>
 
-  <footer>Not affiliated with the New York Times. A homemade British word puzzle.</footer>
 </div>
 
 <script>
