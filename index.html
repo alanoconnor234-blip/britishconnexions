@@ -40,7 +40,9 @@
     }
   }
   body{ transition: background 0.2s ease, color 0.2s ease; }
-  #theme-toggle{ position:fixed; bottom:14px; right:14px; padding:6px 12px; font-size:11px; z-index:5; background:var(--paper); }
+  .subhead-row{ display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:4px; }
+  .subhead-row .subhead{ margin-top:0; }
+  #theme-toggle{ flex:none; padding:4px 10px; font-size:11px; line-height:1.2; background:var(--paper); }
   *{ box-sizing: border-box; }
   body{
     margin:0;
@@ -262,12 +264,14 @@
 </style>
 </head>
 <body>
-<button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
 <div class="sheet">
   <header>
     <div class="kicker"><span id="puzzle-no">Britain</span><span id="today-date"></span></div>
     <h1>British Connexions</h1>
-    <div class="subhead">Four groups of four — all of it British</div>
+    <div class="subhead-row">
+      <div class="subhead">Four groups of four — all of it British</div>
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button>
+    </div>
   </header>
 
   <div class="mode-row">
