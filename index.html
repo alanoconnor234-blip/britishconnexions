@@ -67,7 +67,7 @@
     text-transform: uppercase;
     color: var(--brick);
     display:flex;
-    justify-content:space-between;
+    justify-content:flex-end;
     align-items:center;
     margin-bottom: 6px;
   }
@@ -104,11 +104,13 @@
   }
   .mode-row{
     display:flex;
-    flex-direction:column;
-    align-items:flex-start;
+    flex-direction:row;
+    justify-content:space-between;
+    align-items:center;
     gap: 8px;
     margin-bottom: 18px;
   }
+  .board-label{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--brick); white-space:nowrap; }
   .mode-row label{
     display:flex;
     align-items:center;
@@ -276,13 +278,14 @@
 <body>
 <div class="sheet">
   <header>
-    <div class="kicker"><span id="puzzle-no">Britain</span><button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button></div>
+    <div class="kicker"><button id="theme-toggle" type="button" aria-label="Toggle dark mode">Dark</button></div>
     <h1 aria-label="British Connexions"><span class="uj-r">B</span><span class="uj-w">r</span><span class="uj-b">i</span><span class="uj-r">t</span><span class="uj-w">i</span><span class="uj-b">s</span><span class="uj-r">h</span> <span class="uj-w">C</span><span class="uj-b">o</span><span class="uj-r">n</span><span class="uj-w">n</span><span class="uj-b">e</span><span class="uj-r">x</span><span class="uj-w">i</span><span class="uj-b">o</span><span class="uj-r">n</span><span class="uj-w">s</span></h1>
     <div class="subhead">Four groups of four — all of it British</div>
   </header>
 
   <div class="mode-row">
     <label><input type="checkbox" id="mix-toggle" checked> Mix <span class="hint">— groups from different puzzles</span></label>
+    <span id="puzzle-no" class="board-label">Britain</span>
   </div>
 
   <div id="solved-rows"></div>
